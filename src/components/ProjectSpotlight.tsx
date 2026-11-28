@@ -196,14 +196,27 @@ export default function ProjectSpotlight({
                         className="w-full h-full absolute inset-0 opacity-95"
                       ></iframe>
                     ) : project.youtubeId ? (
-                      <iframe
-                        src={`https://www.youtube-nocookie.com/embed/${project.youtubeId}?autoplay=1&modestbranding=1&rel=0&controls=1`}
-                        title={project.title}
-                        frameBorder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowFullScreen
-                        className="w-full h-full absolute inset-0"
-                      ></iframe>
+                      <>
+                        <iframe
+                          src={`https://www.youtube-nocookie.com/embed/${project.youtubeId}?autoplay=1&modestbranding=1&rel=0&controls=1`}
+                          title={project.title}
+                          frameBorder="0"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                          referrerPolicy="strict-origin-when-cross-origin"
+                          allowFullScreen
+                          loading="lazy"
+                          className="w-full h-full absolute inset-0"
+                        ></iframe>
+                        <a
+                          href={project.videoUrl || `https://www.youtube.com/watch?v=${project.youtubeId}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="absolute bottom-4 right-4 z-20 px-3 py-1.5 rounded-full bg-black/80 hover:bg-[#e83e27] text-white text-[10px] font-bold uppercase tracking-wider flex items-center space-x-1.5 border border-white/20 backdrop-blur-md transition-colors"
+                        >
+                          <span>Watch on YouTube</span>
+                          <ExternalLink size={11} aria-hidden="true" />
+                        </a>
+                      </>
                     ) : null}
                   </div>
                 ) : (

@@ -72,11 +72,14 @@ export default function Leaders() {
         
         {/* Editorial Header Section */}
         <div className="max-w-3xl space-y-4 mb-16">
+          <span className="font-mono text-xs text-[#e83e27] uppercase font-bold tracking-widest block">
+            The Talent Powering Our Agency
+          </span>
           <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-black dark:text-white leading-tight">
             Meet The Minds<span className="text-brand-primary animate-pulse">.</span>
           </h2>
-          <p className="font-sans text-gray-500 dark:text-gray-400 text-sm font-light max-w-xl">
-            Our directors hold years of experience steering high-impact campaigns across global brands, aligning creative integrity with ground activation muscle.
+          <p className="font-sans text-gray-500 dark:text-gray-400 text-sm sm:text-base font-light max-w-2xl leading-relaxed">
+            Our greatest strength and future potential come directly from the individual mastery of our core team—directors, editors, designers, and strategists whose cross-industry track record spans popular campaigns for bKash, Honda Bangladesh, Sheba Platform, Asix Bangladesh, and national Government initiatives.
           </p>
         </div>
 
@@ -113,16 +116,19 @@ export default function Leaders() {
                       <h3 className="font-display font-black text-2xl text-black dark:text-white group-hover:text-[#e83e27] transition-colors leading-none">
                         {leader.name}
                       </h3>
-                      <span className="font-mono text-[11px] text-[#e83e27] font-bold block mt-1 uppercase tracking-wider">
+                      <p className="font-mono text-[11px] text-[#e83e27] font-bold block mt-1.5 uppercase tracking-wider">
                         {leader.role}
-                      </span>
+                      </p>
                     </div>
                   </div>
                 </div>
 
                 {/* Leader Linkages Base */}
                 <div className="flex justify-between items-center pt-6 mt-6 border-t border-gray-100 dark:border-white/5 text-xs font-sans">
-                  <span className="font-mono text-[9px] text-gray-400 dark:text-gray-550 group-hover:text-black dark:group-hover:text-white transition-colors uppercase">
+                  <span
+                    className="font-mono text-[9px] text-gray-400 dark:text-gray-550 group-hover:text-black dark:group-hover:text-white transition-colors uppercase"
+                    aria-hidden="true"
+                  >
                     {leader.location || "Niketon Hub Board"}
                   </span>
                   
@@ -137,7 +143,7 @@ export default function Leaders() {
                           className="p-2 bg-gray-50 dark:bg-white/5 text-gray-500 dark:text-gray-400 hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black transition-all rounded-none"
                           aria-label={`Connect with ${leader.name} on LinkedIn`}
                         >
-                          <Linkedin size={14} />
+                          <Linkedin size={14} aria-hidden="true" />
                         </a>
                       )}
                       {leader.email && (
@@ -147,7 +153,7 @@ export default function Leaders() {
                           className="p-2 bg-gray-50 dark:bg-white/5 text-gray-500 dark:text-gray-400 hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black transition-all rounded-none"
                           aria-label={`Send an email to ${leader.name} (${leader.email})`}
                         >
-                          <Mail size={14} />
+                          <Mail size={14} aria-hidden="true" />
                         </a>
                       )}
                     </div>

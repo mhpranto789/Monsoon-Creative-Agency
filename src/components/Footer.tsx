@@ -204,11 +204,11 @@ export default function Footer({ selectedService }: FooterProps) {
                   <span className="font-mono text-[10px] text-gray-400 dark:text-gray-550 uppercase block tracking-wider font-semibold">
                     EMAIL INQUIRIES
                   </span>
-                  <a href="mailto:connect.altdotcreative@gmail.com" className="font-sans text-sm text-gray-800 dark:text-gray-350 font-medium hover:text-brand-primary transition-colors block">
-                    connect.altdotcreative@gmail.com
+                  <a href="mailto:connect@altdotcreative.com" className="font-sans text-sm text-gray-800 dark:text-gray-350 font-medium hover:text-brand-primary transition-colors block">
+                    connect@altdotcreative.com
                   </a>
                   <p className="font-sans text-xs text-gray-500 dark:text-gray-455 font-light">
-                    For projects, RFPs, and job applications
+                    For projects, RFPs, and global partnerships
                   </p>
                 </div>
               </div>
@@ -382,7 +382,7 @@ export default function Footer({ selectedService }: FooterProps) {
                     <option value="Graphic Design">03 — Graphic Design</option>
                     <option value="Branding & Logo Design">04 — Branding & Logo Design</option>
                     <option value="Web Design & Development">05 — Web Design & Development</option>
-                    <option value="Social Media Marketing">06 — Social Media Marketing</option>
+                    <option value="Social Media Marketing & Activations">06 — Social Media Marketing & Activations</option>
                     <option value="Custom Integrated Campaign">Custom / Full-Stack Integrated Campaign</option>
                   </select>
                 </div>
@@ -484,10 +484,10 @@ export default function Footer({ selectedService }: FooterProps) {
 
         {/* Footer Base Linkages and Credits */}
         <div className="border-t border-gray-200 dark:border-white/10 pt-12 mt-12 flex flex-col sm:flex-row justify-between items-center gap-6">
-          <div className="flex items-center space-x-3 text-xs text-gray-400 dark:text-gray-550 font-mono">
-            <span>© {new Date().getFullYear()} Alt <span className="text-brand-primary font-bold">DOT</span> Creative. Dhaka, Bangladesh.</span>
-            <span>|</span>
-            <span className="hover:text-black dark:hover:text-white transition-colors cursor-pointer">Privacy Charter</span>
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1 text-xs text-gray-400 dark:text-gray-550 font-mono">
+            <span>© {new Date().getFullYear()} Alt <span className="text-brand-primary font-bold">DOT</span> Creative. Niketon, Gulshan-1, Dhaka, Bangladesh.</span>
+            <span aria-hidden="true">|</span>
+            <a href="mailto:connect@altdotcreative.com" className="hover:text-black dark:hover:text-white transition-colors">connect@altdotcreative.com</a>
           </div>
 
           <button

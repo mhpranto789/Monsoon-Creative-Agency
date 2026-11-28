@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
@@ -16,26 +16,45 @@ export default function App() {
   const [activeSection, setActiveSection] = useState("home");
   const [isWhatsAppOpen, setIsWhatsAppOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<{ title: string; timestamp: number } | null>(null);
+  const [highlightedServiceId, setHighlightedServiceId] = useState<string | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+    };
+  }, []);
 
   // Force dark mode to be active at all times for a premium aesthetic
   useEffect(() => {
     document.documentElement.classList.add("dark");
   }, []);
 
-  // Listen to hash changes for direct URLs like /#food-work or /#projects
+  // Listen to pathname (/food-work) and hash changes (/#food-work) for direct URLs
   useEffect(() => {
-    const handleHashCheck = () => {
+    const handleRouteCheck = () => {
       const hash = window.location.hash;
-      if (hash === "#food-work" || hash === "#food-work-page") {
+      const pathname = window.location.pathname.replace(/\/+$/, "");
+      if (
+        pathname === "/food-work" ||
+        hash === "#food-work" ||
+        hash === "#food-work-page"
+      ) {
         setCurrentPage("food-work");
       } else {
         setCurrentPage("home");
       }
     };
 
-    handleHashCheck();
-    window.addEventListener("hashchange", handleHashCheck);
-    return () => window.removeEventListener("hashchange", handleHashCheck);
+    handleRouteCheck();
+    window.addEventListener("hashchange", handleRouteCheck);
+    window.addEventListener("popstate", handleRouteCheck);
+    return () => {
+      window.removeEventListener("hashchange", handleRouteCheck);
+      window.removeEventListener("popstate", handleRouteCheck);
+    };
   }, []);
 
   // Track active scroll sections to update Navbar highlighting dynamically
@@ -72,6 +91,9 @@ export default function App() {
       window.location.hash = "#food-work";
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
+      if (window.location.pathname === "/food-work") {
+        window.history.pushState({}, "", "/");
+      }
       window.location.hash = "";
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -120,6 +142,39 @@ export default function App() {
   const handleSelectService = (serviceTitle: string) => {
     setSelectedService({ title: serviceTitle, timestamp: Date.now() });
     handleNavigation("contact");
+  };
+
+  const handleNavigateToServiceCard = (serviceId: string) => {
+    const scrollToCard = () => {
+      const targetCard =
+        document.getElementById(`service-card-${serviceId}`) ||
+        document.getElementById("services");
+      if (targetCard) {
+        const headerOffset = 104;
+        const elementPosition =
+          targetCard.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({
+          top: elementPosition - headerOffset,
+          behavior: "smooth",
+        });
+        setActiveSection("services");
+      }
+      setHighlightedServiceId(serviceId);
+      if (highlightTimerRef.current) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+      highlightTimerRef.current = window.setTimeout(() => {
+        setHighlightedServiceId(null);
+      }, 2200);
+    };
+
+    if (currentPage !== "home") {
+      setCurrentPage("home");
+      window.location.hash = "";
+      window.setTimeout(scrollToCard, 120);
+    } else {
+      scrollToCard();
+    }
   };
 
   return (
@@ -212,25 +267,40 @@ export default function App() {
       {/* Actual page markup floating on top of the glass pane */}
       <div className="relative z-10">
         {/* 
-          React 19 Native Metadata Hoisting
-          These tags will automatically move to the HTML <head> for clean SEO indexing
+          React 19 Native Metadata Hoisting (Synced with index.html)
         */}
-        <title>Alt DOT Creative | Innovative Brand Marketing & Communication Solutions</title>
-        <meta 
-          name="description" 
-          content="We provide innovative, integrated brand marketing and communication solutions designed to spark human connections, shatter expectations, and rewrite brand narratives from the ground up." 
+        <title>
+          {currentPage === "food-work"
+            ? "Food Work Gastronomy Photography & Video Showcase | Alt DOT Creative"
+            : "Alt DOT Creative | Creative & Video Production Agency in Dhaka"}
+        </title>
+        <meta
+          name="description"
+          content="Big-Brand Minds. Next-Gen Video & Creative Studio. Alt DOT Creative is a fast-growing creative production, brand marketing, and experiential studio based in Dhaka, Bangladesh—powered by specialists who have individually shaped popular campaigns for bKash, Honda Bangladesh, Sheba Platform, Asix Bangladesh, and national Government initiatives."
         />
-        <meta name="keywords" content="Alt DOT Creative, brand marketing, integrated marketing, communication solutions, brand narratives, digital strategy, creative agency, consumer psychology, market research" />
+        <meta
+          name="keywords"
+          content="Alt DOT Creative, creative agency Dhaka, video production agency Dhaka, brand marketing Bangladesh, performance ad creatives, Food Work photography Dhaka, web development Technical SEO GEO, agile ground activations Dhaka, AI-hybrid content production"
+        />
         <meta name="author" content="Alt DOT Creative" />
-        
+
         {/* Open Graph Meta tags */}
-        <meta property="og:title" content="Alt DOT Creative | Innovative Brand Marketing & Communication Solutions" />
-        <meta property="og:description" content="We provide innovative, integrated brand marketing and communication solutions designed to spark human connections, shatter expectations, and rewrite brand narratives from the ground up." />
+        <meta
+          property="og:title"
+          content="Alt DOT Creative | Creative & Video Production Agency in Dhaka"
+        />
+        <meta
+          property="og:description"
+          content="Big-Brand Minds. Next-Gen Video & Creative Studio. Fast-growing creative production, video, brand marketing, and experiential studio based in Dhaka, Bangladesh."
+        />
         <meta property="og:type" content="website" />
-        
+
         {/* Twitter Cards */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Alt DOT Creative | Innovative Brand Marketing" />
+        <meta
+          name="twitter:title"
+          content="Alt DOT Creative | Creative & Video Production Agency in Dhaka"
+        />
   
         {currentPage === 'food-work' ? (
           <FoodWorkPage 
@@ -248,9 +318,15 @@ export default function App() {
       
             {/* Main Agency Content Showcase */}
             <main id="main-content">
-              <Hero onLearnMore={handleNavigation} />
+              <Hero
+                onLearnMore={handleNavigation}
+                onNavigateToService={handleNavigateToServiceCard}
+              />
               <div className="optimize-gpu">
-                <Services onSelectService={handleSelectService} />
+                <Services
+                  onSelectService={handleSelectService}
+                  highlightedServiceId={highlightedServiceId}
+                />
               </div>
               <div className="optimize-gpu">
                 <Projects 

@@ -6,8 +6,15 @@
   <!-- Main Homepage -->
   <url>
     <loc>https://www.altdotcreative.com/</loc>
-    <lastmod>2026-08-06</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <!-- Dedicated Food Work Gastronomy Showcase -->
+  <url>
+    <loc>https://www.altdotcreative.com/food-work</loc>
+    <lastmod>2026-11-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

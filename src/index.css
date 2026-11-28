@@ -203,4 +203,163 @@ html {
   contain-intrinsic-size: auto 650px;
 }
 
+/* Pure CSS crawlable hero fade/slide entrance animations (no JS DOM slicing) */
+@keyframes heroFadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-fade-slide {
+  animation: heroFadeSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-fade-slide-delay-1 {
+  animation: heroFadeSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+
+.hero-fade-slide-delay-2 {
+  animation: heroFadeSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-fade-slide,
+  .hero-fade-slide-delay-1,
+  .hero-fade-slide-delay-2 {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Brain Core-Services Launch Visual (compositor-only transform + opacity) */
+.brain-flight-stage {
+  --burst-x-scale: 0.42;
+  --burst-y-scale: 0.72;
+}
+
+@media (min-width: 640px) {
+  .brain-flight-stage {
+    --burst-x-scale: 0.78;
+    --burst-y-scale: 0.88;
+  }
+}
+
+@media (min-width: 1024px) {
+  .brain-flight-stage {
+    --burst-x-scale: 1;
+    --burst-y-scale: 1;
+  }
+}
+
+@keyframes brainServiceFlight {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.5);
+  }
+  12% {
+    opacity: 1;
+    transform: translate3d(
+        calc(-50% + var(--tx-mid) * var(--burst-x-scale) * 0.35),
+        calc(-50% + var(--ty-mid) * var(--burst-y-scale) * 0.38),
+        0
+      )
+      scale(0.95);
+  }
+  52% {
+    opacity: 1;
+    transform: translate3d(
+        calc(-50% + var(--tx-mid) * var(--burst-x-scale)),
+        calc(-50% + var(--ty-mid) * var(--burst-y-scale)),
+        0
+      )
+      scale(1);
+  }
+  84% {
+    opacity: 0.94;
+    transform: translate3d(
+        calc(-50% + var(--tx-end) * var(--burst-x-scale) * 0.88),
+        calc(-50% + var(--ty-end) * var(--burst-y-scale) * 0.88),
+        0
+      )
+      scale(0.97);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(
+        calc(-50% + var(--tx-end) * var(--burst-x-scale)),
+        calc(-50% + var(--ty-end) * var(--burst-y-scale)),
+        0
+      )
+      scale(0.84);
+  }
+}
+
+@keyframes brainSparkRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.4);
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(
+        calc(var(--spark-x) * var(--burst-x-scale)),
+        calc(var(--spark-y) * var(--burst-y-scale)),
+        0
+      )
+      scale(1.1);
+  }
+}
+
+.brain-service-flight {
+  animation: brainServiceFlight 10.8s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.brain-service-flight:hover,
+.brain-service-flight:focus-visible {
+  animation-play-state: paused;
+  z-index: 40;
+}
+
+.brain-spark-particle {
+  animation: brainSparkRise 5.6s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brain-service-flight {
+    animation: none;
+    position: static !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .brain-flight-reduced-grid {
+    position: relative !important;
+    inset: auto !important;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0 0.5rem 1rem;
+  }
+
+  .brain-spark-particle {
+    display: none;
+  }
+}
+
+
 

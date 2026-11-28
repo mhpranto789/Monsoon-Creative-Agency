@@ -25,6 +25,15 @@ export interface Project {
   videoType?: 'youtube' | 'facebook';
   facebookUrl?: string;
   videoUrl?: string;
+  thumbnailUrl?: string;
+}
+
+export interface SpecialistTrackRecord {
+  id: string;
+  title: string;
+  badge: string;
+  focus: string;
+  summary: string;
 }
 
 export interface Client {

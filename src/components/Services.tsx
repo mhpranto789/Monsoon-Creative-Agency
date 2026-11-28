@@ -4,6 +4,7 @@ import { ServiceCategory } from "../types";
 
 interface ServicesProps {
   onSelectService: (serviceTitle: string) => void;
+  highlightedServiceId?: string | null;
 }
 
 export const SERVICES_DATA: ServiceCategory[] = [
@@ -12,15 +13,16 @@ export const SERVICES_DATA: ServiceCategory[] = [
     number: "01",
     title: "Content Creation",
     leftItems: [
+      "Performance Ad Creatives (Hook Variations)",
+      "Founder-Led Content & Brand Storytelling",
+      "Product & Gastronomy Photography (Food Work)",
       "Brand Content Creation",
-      "Product Photography",
-      "Lifestyle Photography",
-      "Promotional Content",
     ],
     rightItems: [
-      "Social Media Content",
-      "UGC-style Content",
-      "AI-powered Content",
+      "UGC-Style Content",
+      "AI-Hybrid Creative Workflows",
+      "Lifestyle Photography",
+      "Promotional & Social Media Content",
     ],
   },
   {
@@ -28,17 +30,16 @@ export const SERVICES_DATA: ServiceCategory[] = [
     number: "02",
     title: "Video Pre & Post Production",
     leftItems: [
-      "Concept Development",
+      "Commercial Concept & Creative Direction",
       "Scriptwriting & Storyboarding",
-      "Creative Direction",
-      "Video Editing",
-      "Motion Graphics & Animation",
+      "Founder Video & Podcast Production",
+      "Video Editing & Sound Design",
     ],
     rightItems: [
-      "Color Correction & Grading",
-      "Sound Design",
-      "Visual Effects (VFX)",
-      "Reels, Shorts & YouTube",
+      "Motion Graphics, VFX & Color Grading",
+      "High-Retention Reels, Shorts & YouTube Growth",
+      "Commercial Event Aftermovies",
+      "Multi-Platform Video Cutdowns",
     ],
   },
   {
@@ -80,41 +81,42 @@ export const SERVICES_DATA: ServiceCategory[] = [
     number: "05",
     title: "Web Design & Development",
     leftItems: [
-      "Custom Website Design",
+      "Custom UI/UX & Prototyping",
+      "High-Converting Video Landing Pages",
+      "Corporate & E-Commerce Websites",
       "Responsive Design (All Devices)",
-      "UI/UX Design & Prototyping",
-      "Business & Corporate Sites",
-      "Landing Page Design",
-      "E-commerce Website Design",
+      "Development & Integration",
     ],
     rightItems: [
-      "Development & Integration",
+      "Technical SEO & GEO (AI Search Optimization)",
       "CMS Setup",
       "Redesign & Optimization",
-      "Basic On-page SEO",
       "Maintenance & Support",
     ],
   },
   {
     id: "social-media-marketing",
     number: "06",
-    title: "Social Media Marketing",
+    title: "Social Media Marketing & Activations",
     leftItems: [
-      "Social Media Strategy",
-      "Social Media Management",
+      "Full-Funnel Paid Social Advertising",
+      "Social Strategy & Community Management",
       "Content Planning & Scheduling",
-      "Community Management",
+      "Audience Research",
     ],
     rightItems: [
-      "Paid Social Advertising",
-      "Audience Research",
+      "Agile Ground Activations",
+      "Automated Lead Capture Funnels",
       "Campaign Management",
       "Analytics & Reporting",
     ],
   },
 ];
 
-export default function Services({ onSelectService }: ServicesProps) {
+export default function Services({
+  onSelectService,
+  highlightedServiceId,
+}: ServicesProps) {
   return (
     <section
       id="services"
@@ -169,6 +171,7 @@ export default function Services({ onSelectService }: ServicesProps) {
               <FileDown
                 size={15}
                 className="text-[#e83e27] transition-transform duration-200 group-hover:translate-y-0.5"
+                aria-hidden="true"
               />
               <span>Download Service Menu (PDF)</span>
             </a>
@@ -177,32 +180,42 @@ export default function Services({ onSelectService }: ServicesProps) {
 
         {/* 2-Column Numbered Service Cards Grid matching PDF Menu */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 items-stretch">
-          {SERVICES_DATA.map((service, index) => (
-            <motion.article
-              key={service.id}
-              id={`service-card-${service.id}`}
-              viewport={{ once: true, margin: "-60px" }}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.45,
-                delay: (index % 2) * 0.08,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="group bg-white dark:bg-[#111215] border border-gray-200 dark:border-white/10 hover:border-[#e83e27]/60 dark:hover:border-[#e83e27]/60 rounded-2xl p-7 sm:p-9 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5"
-            >
+          {SERVICES_DATA.map((service, index) => {
+            const isHighlighted = highlightedServiceId === service.id;
+            return (
+              <motion.article
+                key={service.id}
+                id={`service-card-${service.id}`}
+                viewport={{ once: true, margin: "-60px" }}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.45,
+                  delay: (index % 2) * 0.08,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className={`group bg-white dark:bg-[#111215] border rounded-2xl p-7 sm:p-9 flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 ${
+                  isHighlighted
+                    ? "border-[#e83e27] dark:border-[#e83e27] ring-2 ring-[#e83e27]/40 shadow-[0_0_36px_rgba(232,62,39,0.22)]"
+                    : "border-gray-200 dark:border-white/10 hover:border-[#e83e27]/60 dark:hover:border-[#e83e27]/60"
+                }`}
+              >
               <div>
                 {/* Card Header: Vermilion Number Circle + Bold Service Title */}
                 <div className="flex items-center space-x-4 mb-7">
-                  <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#e83e27] text-white font-display font-bold text-sm sm:text-base tabular-nums flex items-center justify-center shrink-0 shadow-sm">
+                  <div
+                    className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#e83e27] text-white font-display font-bold text-sm sm:text-base tabular-nums flex items-center justify-center shrink-0 shadow-sm"
+                    aria-hidden="true"
+                  >
                     {service.number}
                   </div>
                   <h3 className="font-display font-bold text-xl sm:text-2xl text-black dark:text-white tracking-tight leading-snug group-hover:text-[#e83e27] transition-colors duration-200">
+                    <span className="sr-only">{service.number} </span>
                     {service.title}
                   </h3>
                 </div>
 
-                {/* 2-Column Deliverable List matching Official PDF */}
+                {/* 2-Column Deliverable List */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
                   <ul className="space-y-3">
                     {service.leftItems.map((item) => (
@@ -256,11 +269,13 @@ export default function Services({ onSelectService }: ServicesProps) {
                   <ArrowUpRight
                     size={14}
                     className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
                   />
                 </button>
               </div>
-            </motion.article>
-          ))}
+              </motion.article>
+            );
+          })}
         </div>
       </div>
     </section>

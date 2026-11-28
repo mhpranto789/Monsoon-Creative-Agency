@@ -28,7 +28,7 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
     { label: "Home", id: "home" },
     { label: "Services", id: "services" },
     { label: "Projects", id: "projects" },
-    { label: "Clients", id: "clients" },
+    { label: "Experience", id: "clients" },
     { label: "About Us", id: "values" },
     { label: "Meet The Minds", id: "leaders" },
     { label: "FAQ", id: "faq" },
@@ -168,10 +168,10 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
               </span>
               <div>
                 <a 
-                  href="mailto:connect.altdotcreative@gmail.com" 
+                  href="mailto:connect@altdotcreative.com" 
                   className="text-white hover:text-brand-primary font-medium transition-colors block text-base"
                 >
-                  connect.altdotcreative@gmail.com
+                  connect@altdotcreative.com
                 </a>
               </div>
               <div className="pt-1">
