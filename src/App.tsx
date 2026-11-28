@@ -11,16 +11,47 @@ import Faq from "./components/Faq";
 import Leaders from "./components/Leaders";
 import Footer from "./components/Footer";
 import FoodWorkPage from "./components/FoodWorkPage";
-import {
-  SITE_ROUTES,
-  NAVBAR_ROUTE_IDS,
-  resolveRouteFromLocation,
-  buildRouteUrl,
-  type HomeSectionId,
-  type AppRouteId,
-} from "./routes";
 
-function syncHeadMetadata(title: string, description: string, canonicalPath: string) {
+type HomeSectionId =
+  | "home"
+  | "services"
+  | "projects"
+  | "clients"
+  | "values"
+  | "leaders"
+  | "faq"
+  | "contact";
+
+const HOME_SECTION_IDS: HomeSectionId[] = [
+  "home",
+  "services",
+  "projects",
+  "clients",
+  "values",
+  "leaders",
+  "faq",
+  "contact",
+];
+
+const HOME_META = {
+  title: "Alt DOT Creative | Creative & Video Agency in Dhaka",
+  description:
+    "Big-Brand Minds. Next-Gen Video & Creative Studio in Dhaka crafting commercial films, branding, web/GEO, and campaigns for local and global brands.",
+};
+
+const SHOWCASE_META = {
+  title: "Design Showcase | Alt DOT Creative",
+  description:
+    "Browse 105 curated visual designs and studio gastronomy photography works crafted by Alt DOT Creative.",
+};
+
+function isFoodWorkHash(): boolean {
+  if (typeof window === "undefined") return false;
+  const h = window.location.hash.toLowerCase();
+  return h === "#food-work" || h === "#design-showcase";
+}
+
+function syncHeadMetadata(title: string, description: string) {
   if (typeof document === "undefined") return;
 
   document.title = title;
@@ -30,37 +61,20 @@ function syncHeadMetadata(title: string, description: string, canonicalPath: str
     if (el) el.setAttribute("content", content);
   };
 
-  const canonicalUrl =
-    typeof window !== "undefined" && window.location.origin
-      ? `${window.location.origin}${canonicalPath}`
-      : `https://www.altdotcreative.com${canonicalPath}`;
-
   setMeta('meta[name="description"]', description);
   setMeta('meta[property="og:title"]', title);
   setMeta('meta[property="og:description"]', description);
-  setMeta('meta[property="og:url"]', canonicalUrl);
   setMeta('meta[name="twitter:title"]', title);
   setMeta('meta[name="twitter:description"]', description);
-
-  const canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-  if (canonicalLink) {
-    canonicalLink.setAttribute("href", canonicalUrl);
-  }
 }
 
 export default function App() {
   const prefersReducedMotion = useReducedMotion();
-  const initialRoute: AppRouteId =
-    typeof window !== "undefined"
-      ? resolveRouteFromLocation(window.location.pathname, window.location.hash)
-      : "home";
 
   const [currentPage, setCurrentPage] = useState<'home' | 'food-work'>(
-    initialRoute === "food-work" ? "food-work" : "home"
+    isFoodWorkHash() ? "food-work" : "home"
   );
-  const [activeSection, setActiveSection] = useState<HomeSectionId>(
-    initialRoute === "food-work" ? "home" : initialRoute
-  );
+  const [activeSection, setActiveSection] = useState<HomeSectionId>("home");
   const [isWhatsAppOpen, setIsWhatsAppOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<{ title: string; timestamp: number } | null>(null);
   const [highlightedServiceId, setHighlightedServiceId] = useState<string | null>(null);
@@ -146,69 +160,20 @@ export default function App() {
     document.documentElement.classList.add("dark");
   }, []);
 
-  // Scroll to target section on initial direct URL visit (e.g. /services, /projects, /contact-us)
-  // Smoothly redirects unknown/mistyped paths to / while preserving marketing/UTM query parameters
+  // Sync Design Showcase view with browser Back/Forward hash changes (#food-work)
   useEffect(() => {
-    const route = resolveRouteFromLocation(
-      window.location.pathname,
-      window.location.hash
-    );
-    const canonicalPath = SITE_ROUTES[route].path;
-    if (window.location.pathname !== canonicalPath || window.location.hash) {
-      window.history.replaceState(
-        { route },
-        "",
-        buildRouteUrl(canonicalPath, window.location.search)
-      );
-    }
-
-    if (route !== "home" && route !== "food-work") {
-      if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
-      requestAnimationFrame(() => {
-        scrollToSectionElement(route, "auto");
-        navTimerRef.current = window.setTimeout(() => {
-          scrollToSectionElement(route, "auto");
-        }, 160);
-      });
-    }
-  }, [scrollToSectionElement]);
-
-  // Listen to browser Back/Forward (popstate) and hash changes for all distinct URL routes
-  useEffect(() => {
-    const handleRouteSync = () => {
-      const route = resolveRouteFromLocation(
-        window.location.pathname,
-        window.location.hash
-      );
-      const canonicalPath = SITE_ROUTES[route].path;
-      if (window.location.pathname !== canonicalPath || window.location.hash) {
-        window.history.replaceState(
-          { route },
-          "",
-          buildRouteUrl(canonicalPath, window.location.search)
-        );
-      }
-
-      if (route === "food-work") {
+    const handleHashChange = () => {
+      if (isFoodWorkHash()) {
         setCurrentPage("food-work");
         window.scrollTo({ top: 0, behavior: "auto" });
       } else {
         setCurrentPage("home");
-        setActiveSection(route);
-        if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
-        navTimerRef.current = window.setTimeout(() => {
-          scrollToSectionElement(route, "smooth");
-        }, 110);
       }
     };
 
-    window.addEventListener("hashchange", handleRouteSync);
-    window.addEventListener("popstate", handleRouteSync);
-    return () => {
-      window.removeEventListener("hashchange", handleRouteSync);
-      window.removeEventListener("popstate", handleRouteSync);
-    };
-  }, [scrollToSectionElement]);
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
 
   // Track active scroll sections with rAF throttling + bottom-of-page Contact detection
   useEffect(() => {
@@ -232,7 +197,7 @@ export default function App() {
       } else if (isAtPageBottom) {
         currentSection = "contact";
       } else {
-        for (const sectionId of NAVBAR_ROUTE_IDS) {
+        for (const sectionId of HOME_SECTION_IDS) {
           const element = document.getElementById(sectionId);
           if (element) {
             const rect = element.getBoundingClientRect();
@@ -244,19 +209,7 @@ export default function App() {
         }
       }
 
-      setActiveSection((prev) => {
-        if (prev !== currentSection) {
-          const nextPath = SITE_ROUTES[currentSection].path;
-          if (window.location.pathname !== nextPath || window.location.hash) {
-            window.history.replaceState(
-              { route: currentSection },
-              "",
-              buildRouteUrl(nextPath, window.location.search)
-            );
-          }
-        }
-        return currentSection;
-      });
+      setActiveSection(currentSection);
     };
 
     const handleScroll = () => {
@@ -274,22 +227,17 @@ export default function App() {
   const navigateToPage = (page: 'home' | 'food-work') => {
     setCurrentPage(page);
     if (page === 'food-work') {
-      const path = SITE_ROUTES["food-work"].path;
-      if (window.location.pathname !== path || window.location.hash) {
-        window.history.pushState(
-          { route: "food-work" },
-          "",
-          buildRouteUrl(path, window.location.search)
-        );
+      if (window.location.hash !== "#food-work") {
+        window.location.hash = "food-work";
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       setActiveSection("home");
-      if (window.location.pathname !== "/" || window.location.hash) {
-        window.history.pushState(
-          { route: "home" },
+      if (window.location.hash) {
+        window.history.replaceState(
+          null,
           "",
-          buildRouteUrl("/", window.location.search)
+          window.location.pathname + window.location.search
         );
       }
       lockScrollSyncBriefly(700);
@@ -297,30 +245,29 @@ export default function App() {
     }
   };
 
-  // Smooth scroll handler with distinct History API URL updates
+  // Smooth in-page scroll navigation without separate URL subpaths
   const handleNavigation = (sectionId: string) => {
     if (sectionId === "food-work") {
       navigateToPage("food-work");
       return;
     }
 
-    const targetId: HomeSectionId =
-      sectionId in SITE_ROUTES && sectionId !== "food-work"
-        ? (sectionId as HomeSectionId)
-        : "home";
-    const targetPath = SITE_ROUTES[targetId].path;
-
-    if (window.location.pathname !== targetPath || window.location.hash) {
-      window.history.pushState(
-        { route: targetId },
-        "",
-        buildRouteUrl(targetPath, window.location.search)
-      );
-    }
+    const targetId: HomeSectionId = HOME_SECTION_IDS.includes(
+      sectionId as HomeSectionId
+    )
+      ? (sectionId as HomeSectionId)
+      : "home";
 
     if (currentPage !== "home") {
       setCurrentPage("home");
       setActiveSection(targetId);
+      if (window.location.hash) {
+        window.history.replaceState(
+          null,
+          "",
+          window.location.pathname + window.location.search
+        );
+      }
       if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
       navTimerRef.current = window.setTimeout(() => {
         scrollToSectionElement(targetId, "smooth");
@@ -337,15 +284,6 @@ export default function App() {
   };
 
   const handleNavigateToServiceCard = (serviceId: string) => {
-    const targetPath = SITE_ROUTES.services.path;
-    if (window.location.pathname !== targetPath || window.location.hash) {
-      window.history.pushState(
-        { route: "services" },
-        "",
-        buildRouteUrl(targetPath, window.location.search)
-      );
-    }
-
     const scrollToCard = () => {
       lockScrollSyncBriefly(800);
       const targetCard =
@@ -372,6 +310,13 @@ export default function App() {
 
     if (currentPage !== "home") {
       setCurrentPage("home");
+      if (window.location.hash) {
+        window.history.replaceState(
+          null,
+          "",
+          window.location.pathname + window.location.search
+        );
+      }
       if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
       navTimerRef.current = window.setTimeout(scrollToCard, 120);
     } else {
@@ -379,19 +324,12 @@ export default function App() {
     }
   };
 
-  const activeRouteMeta =
-    currentPage === "food-work"
-      ? SITE_ROUTES["food-work"]
-      : SITE_ROUTES[activeSection];
+  const activeMeta = currentPage === "food-work" ? SHOWCASE_META : HOME_META;
 
-  // Keep <head> title, description, canonical, OG & Twitter metadata synchronized without duplicate tags
+  // Keep <head> title & description synced between Home and Design Showcase
   useEffect(() => {
-    syncHeadMetadata(
-      activeRouteMeta.title,
-      activeRouteMeta.description,
-      activeRouteMeta.path
-    );
-  }, [activeRouteMeta]);
+    syncHeadMetadata(activeMeta.title, activeMeta.description);
+  }, [activeMeta]);
 
   return (
     <ErrorBoundary>

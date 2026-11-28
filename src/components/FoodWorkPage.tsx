@@ -17,7 +17,6 @@ import {
   FoodCategory,
   FoodWorkItem,
 } from "../data/foodWorkData";
-import { SITE_ROUTES, isModifiedClick } from "../routes";
 
 interface FoodWorkPageProps {
   onBackToHome: () => void;
@@ -175,19 +174,15 @@ export default function FoodWorkPage({
       {/* Minimalist 3-Zone Header */}
       <header className="sticky top-0 z-40 bg-[#050505]/90 backdrop-blur-xl border-b border-white/10 py-4 px-6 md:px-12">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-6">
-          <a
-            href={SITE_ROUTES.home.path}
-            onClick={(e) => {
-              if (isModifiedClick(e)) return;
-              e.preventDefault();
-              onBackToHome();
-            }}
+          <button
+            type="button"
+            onClick={onBackToHome}
             className="inline-flex items-center space-x-2 text-xs font-mono uppercase tracking-wider text-gray-300 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
             aria-label="Back to home"
           >
             <ArrowLeft size={14} className="text-[#e83e27]" aria-hidden="true" />
             <span>Back</span>
-          </a>
+          </button>
 
           <span className="font-display font-black text-sm tracking-tight text-white whitespace-nowrap shrink-0">
             Alt <span className="text-[#e83e27]">DOT</span> Creative
@@ -467,17 +462,13 @@ export default function FoodWorkPage({
             </a>
 
             {onNavigateToContact && (
-              <a
-                href={SITE_ROUTES.contact.path}
-                onClick={(e) => {
-                  if (isModifiedClick(e)) return;
-                  e.preventDefault();
-                  onNavigateToContact();
-                }}
-                className="inline-flex items-center space-x-2 px-5 py-3 bg-white/5 hover:bg-white/10 text-white border border-white/15 text-xs font-mono uppercase tracking-wider transition-colors whitespace-nowrap"
+              <button
+                type="button"
+                onClick={onNavigateToContact}
+                className="inline-flex items-center space-x-2 px-5 py-3 bg-white/5 hover:bg-white/10 text-white border border-white/15 text-xs font-mono uppercase tracking-wider transition-colors whitespace-nowrap cursor-pointer"
               >
                 <span>Contact Us</span>
-              </a>
+              </button>
             )}
 
             <a
@@ -494,17 +485,13 @@ export default function FoodWorkPage({
       <footer className="py-8 px-6 md:px-12 border-t border-white/10 text-xs font-mono text-gray-500">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <a
-              href={SITE_ROUTES.home.path}
-              onClick={(e) => {
-                if (isModifiedClick(e)) return;
-                e.preventDefault();
-                onBackToHome();
-              }}
+            <button
+              type="button"
+              onClick={onBackToHome}
               className="text-gray-300 hover:text-white transition-colors cursor-pointer"
             >
               &larr; Home
-            </a>
+            </button>
             <span aria-hidden="true">&middot;</span>
             <a
               href={DRIVE_FOLDER_URL}

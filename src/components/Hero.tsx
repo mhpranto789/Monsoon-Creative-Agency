@@ -1,7 +1,6 @@
 import { MessageSquare, Briefcase } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import CreativeBurst from "./CreativeBurst";
-import { SITE_ROUTES, isModifiedClick } from "../routes";
 
 interface HeroProps {
   onLearnMore: (sectionId: string) => void;
@@ -179,32 +178,24 @@ export default function Hero({
 
               {/* Responsive CTAs */}
               <div className="hero-fade-slide-delay-2 flex flex-col sm:flex-row items-stretch sm:items-center space-y-4 sm:space-y-0 sm:space-x-4 pt-2">
-                <a
+                <button
                   id="hero-cta-projects"
-                  href={SITE_ROUTES.projects.path}
-                  onClick={(e) => {
-                    if (isModifiedClick(e)) return;
-                    e.preventDefault();
-                    onLearnMore("projects");
-                  }}
+                  type="button"
+                  onClick={() => onLearnMore("projects")}
                   className="btn-liquid-glass-primary group flex items-center justify-center space-x-3 text-sm font-semibold transition-all duration-200 rounded-full cursor-pointer px-8 py-4 shadow-md hover:shadow-lg hover:scale-[1.03] active:scale-[0.97] whitespace-nowrap shrink-0"
                 >
                   <Briefcase size={16} aria-hidden="true" />
                   <span>Explore Case Studies</span>
-                </a>
-                <a
+                </button>
+                <button
                   id="hero-cta-contact"
-                  href={SITE_ROUTES.contact.path}
-                  onClick={(e) => {
-                    if (isModifiedClick(e)) return;
-                    e.preventDefault();
-                    onLearnMore("contact");
-                  }}
+                  type="button"
+                  onClick={() => onLearnMore("contact")}
                   className="btn-liquid-glass group flex items-center justify-center space-x-3 text-white text-sm font-semibold px-8 py-4 transition-all duration-200 rounded-full cursor-pointer shadow-sm hover:shadow-md hover:scale-[1.03] active:scale-[0.97] whitespace-nowrap shrink-0"
                 >
                   <MessageSquare size={16} aria-hidden="true" />
                   <span>Start a Partnership</span>
-                </a>
+                </button>
               </div>
             </div>
 

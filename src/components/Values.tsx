@@ -1,7 +1,6 @@
 import { Sparkles, Zap, Heart, Flame, Layers, Globe, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { CoreValue } from "../types";
-import { SITE_ROUTES, isModifiedClick } from "../routes";
 
 interface ValuesProps {
   onNavigateToContact?: () => void;
@@ -139,12 +138,10 @@ export default function Values({ onNavigateToContact }: ValuesProps) {
             </h3>
           </div>
           <div className="relative z-10">
-            <a
+            <button
               id="values-cta-contact"
-              href={SITE_ROUTES.contact.path}
-              onClick={(e) => {
-                if (isModifiedClick(e)) return;
-                e.preventDefault();
+              type="button"
+              onClick={() => {
                 if (onNavigateToContact) {
                   onNavigateToContact();
                 } else {
@@ -155,7 +152,7 @@ export default function Values({ onNavigateToContact }: ValuesProps) {
               className="btn-liquid-glass-primary inline-block px-8 py-4 font-sans font-bold text-xs tracking-wide transition-all duration-200 rounded-full hover:scale-[1.03] active:scale-[0.97] shadow-md hover:shadow-lg whitespace-nowrap cursor-pointer"
             >
               Align with our DNA
-            </a>
+            </button>
           </div>
         </div>
 

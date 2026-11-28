@@ -2,7 +2,6 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { ChevronDown, ArrowUpRight } from "lucide-react";
 import { BUYER_FAQ_DATA, BuyerFaqItem } from "../data/faqData";
-import { SITE_ROUTES, isModifiedClick } from "../routes";
 
 type FaqFilter = "All" | BuyerFaqItem["category"];
 
@@ -223,11 +222,9 @@ export default function Faq({ onNavigateToContact }: FaqProps) {
                   Niketon, Gulshan-1, Dhaka
                 </p>
 
-                <a
-                  href={SITE_ROUTES.contact.path}
-                  onClick={(e) => {
-                    if (isModifiedClick(e)) return;
-                    e.preventDefault();
+                <button
+                  type="button"
+                  onClick={() => {
                     if (onNavigateToContact) {
                       onNavigateToContact();
                     } else {
@@ -240,7 +237,7 @@ export default function Faq({ onNavigateToContact }: FaqProps) {
                 >
                   <span>Submit Campaign Brief</span>
                   <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
+                </button>
               </div>
             </div>
           </div>

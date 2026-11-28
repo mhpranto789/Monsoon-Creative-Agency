@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { ContactInquiry } from "../types";
-import { SITE_ROUTES, isModifiedClick } from "../routes";
 
 interface FooterProps {
   selectedService?: { title: string; timestamp: number } | null;
@@ -186,9 +185,7 @@ export default function Footer({ selectedService, onBackToTop }: FooterProps) {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleTopOfBoardClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (isModifiedClick(e)) return;
-    e.preventDefault();
+  const handleTopOfBoardClick = () => {
     if (onBackToTop) {
       onBackToTop();
     } else {
@@ -588,16 +585,16 @@ export default function Footer({ selectedService, onBackToTop }: FooterProps) {
             <a href="mailto:connect@altdotcreative.com" className="hover:text-black dark:hover:text-white transition-colors">connect@altdotcreative.com</a>
           </div>
 
-          <a
+          <button
             id="back-to-top-btn"
-            href={SITE_ROUTES.home.path}
+            type="button"
             onClick={handleTopOfBoardClick}
             className="btn-liquid-glass group flex items-center space-x-2 text-xs font-sans text-gray-400 hover:text-brand-primary dark:hover:text-white transition-all font-bold uppercase tracking-wider cursor-pointer py-2 px-4 rounded-full hover:scale-105 active:scale-95 duration-200 shadow-sm"
             aria-label="Back to top"
           >
             <span>Top of Board</span>
             <ArrowUp size={14} className="transform group-hover:-translate-y-1 transition-transform" aria-hidden="true" />
-          </a>
+          </button>
         </div>
       </div>
     </footer>

@@ -9,7 +9,6 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { SPECIALIST_TRACK_RECORD, PROJECTS_DATA } from "../data/portfolioData";
 import DesignGallery from "./DesignGallery";
-import { SITE_ROUTES, isModifiedClick } from "../routes";
 
 interface ProjectsProps {
   onNavigateToContact?: () => void;
@@ -140,18 +139,14 @@ export default function Projects({
 
                 {onNavigateToContact && (
                   <div className="mt-5 pt-4 border-t border-gray-100 dark:border-white/10 flex justify-end">
-                    <a
-                      href={SITE_ROUTES.contact.path}
-                      onClick={(e) => {
-                        if (isModifiedClick(e)) return;
-                        e.preventDefault();
-                        onNavigateToContact();
-                      }}
+                    <button
+                      type="button"
+                      onClick={onNavigateToContact}
                       className="inline-flex items-center space-x-1.5 text-xs font-bold text-black dark:text-white hover:text-[#e83e27] transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span>Start a Brief</span>
                       <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
+                    </button>
                   </div>
                 )}
               </article>

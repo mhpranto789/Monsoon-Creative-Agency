@@ -1,12 +1,6 @@
-import { useState, useEffect, type MouseEvent } from "react";
+import { useState, useEffect } from "react";
 import { Menu, X, ArrowUpRight, Instagram, Facebook, Linkedin } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  SITE_ROUTES,
-  NAVBAR_ROUTE_IDS,
-  isModifiedClick,
-  type AppRouteId,
-} from "../routes";
 
 interface NavbarProps {
   onNavigate: (sectionId: string) => void;
@@ -46,11 +40,18 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
     };
   }, [isMobileMenuOpen]);
 
-  const menuItems = NAVBAR_ROUTE_IDS.map((id) => SITE_ROUTES[id]);
+  const menuItems = [
+    { id: "home", label: "Home" },
+    { id: "services", label: "Services" },
+    { id: "projects", label: "Projects" },
+    { id: "clients", label: "Experience" },
+    { id: "values", label: "About Us" },
+    { id: "leaders", label: "Meet The Minds" },
+    { id: "faq", label: "FAQ" },
+    { id: "contact", label: "Contact Us" },
+  ];
 
-  const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, id: AppRouteId) => {
-    if (isModifiedClick(e)) return;
-    e.preventDefault();
+  const handleNavClick = (id: string) => {
     setIsMobileMenuOpen(false);
     if (id === "food-work" && onOpenFoodWork) {
       onOpenFoodWork();
@@ -71,10 +72,10 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-8 xl:px-12 flex justify-between items-center gap-4">
           {/* Logo */}
-          <a
+          <button
             id="navbar-logo"
-            href={SITE_ROUTES.home.path}
-            onClick={(e) => handleLinkClick(e, "home")}
+            type="button"
+            onClick={() => handleNavClick("home")}
             className="group flex items-center space-x-3 text-left cursor-pointer transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] shrink-0"
           >
             <div className="relative w-9 h-9 md:w-10 md:h-10 bg-white/10 dark:bg-black/40 border border-white/20 rounded-lg p-1 flex items-center justify-center transition-transform group-hover:scale-105 duration-300 shadow-sm overflow-hidden">
@@ -100,17 +101,17 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
                 Creative
               </span>
             </div>
-          </a>
+          </button>
  
           {/* Desktop Nav Items */}
           <nav id="desktop-nav" aria-label="Desktop navigation" className="hidden lg:flex items-center space-x-3.5 xl:space-x-6">
             {menuItems.map((item) => (
-              <a
+              <button
                 key={item.id}
                 id={`nav-item-${item.id}`}
-                href={item.path}
+                type="button"
                 aria-current={activeSection === item.id ? "page" : undefined}
-                onClick={(e) => handleLinkClick(e, item.id)}
+                onClick={() => handleNavClick(item.id)}
                 className={`text-xs xl:text-sm font-medium transition-colors relative py-1 cursor-pointer whitespace-nowrap shrink-0 ${
                   activeSection === item.id
                     ? "text-white"
@@ -125,18 +126,18 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
                 )}
-              </a>
+              </button>
             ))}
 
-            <a
+            <button
               id="nav-cta-contact"
-              href={SITE_ROUTES.contact.path}
-              onClick={(e) => handleLinkClick(e, "contact")}
+              type="button"
+              onClick={() => handleNavClick("contact")}
               className="btn-liquid-glass-primary group flex items-center space-x-1.5 transition-all duration-200 rounded-full cursor-pointer px-4 xl:px-5 py-2 hover:scale-[1.04] active:scale-[0.96] shadow-sm hover:shadow-md whitespace-nowrap shrink-0"
             >
               <span className="text-xs font-semibold">Let's Talk</span>
               <ArrowUpRight size={13} className="transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
-            </a>
+            </button>
           </nav>
 
           {/* Mobile Actions block */}
@@ -173,15 +174,15 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
           >
             <nav id="mobile-nav" aria-label="Mobile navigation" className="flex flex-col space-y-5 overflow-y-auto">
               {menuItems.map((item, index) => (
-                <motion.a
+                <motion.button
                   key={item.id}
                   id={`mobile-nav-item-${item.id}`}
-                  href={item.path}
+                  type="button"
                   aria-current={activeSection === item.id ? "page" : undefined}
                   initial={{ opacity: 0, x: -25 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.04 }}
-                  onClick={(e) => handleLinkClick(e, item.id)}
+                  onClick={() => handleNavClick(item.id)}
                   className={`text-2xl font-display font-bold text-left cursor-pointer ${
                     activeSection === item.id 
                       ? "text-brand-primary" 
@@ -189,7 +190,7 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
                   }`}
                 >
                   {item.label}
-                </motion.a>
+                </motion.button>
               ))}
             </nav>
  
