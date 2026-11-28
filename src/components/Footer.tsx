@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { 
   Facebook, 
   Linkedin, 
@@ -10,7 +10,6 @@ import {
   XCircle,
   ArrowUp,
   Instagram,
-  Twitter,
   ExternalLink
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
@@ -36,6 +35,16 @@ export default function Footer({ selectedService }: FooterProps) {
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isServiceHighlighted, setIsServiceHighlighted] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
+  const successTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (successTimerRef.current) {
+        window.clearTimeout(successTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!selectedService) return;
@@ -53,12 +62,36 @@ export default function Footer({ selectedService }: FooterProps) {
     });
 
     setIsServiceHighlighted(true);
-    const timer = setTimeout(() => setIsServiceHighlighted(false), 2600);
-    return () => clearTimeout(timer);
+    const timer = window.setTimeout(() => setIsServiceHighlighted(false), 2600);
+    return () => window.clearTimeout(timer);
   }, [selectedService]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    // Anti-spam honeypot check
+    if (honeypot.trim().length > 0) {
+      setSubmitSuccess(true);
+      return;
+    }
+
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedPhone = formData.phone.trim();
+    const trimmedCompany = (formData.company || "").trim();
+    const trimmedMessage = formData.message.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedPhone || !trimmedMessage) {
+      setSubmitError("Please complete all required fields before submitting.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setSubmitError("Please enter a valid email address.");
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitError(null);
     setSubmitSuccess(false);
@@ -71,12 +104,13 @@ export default function Footer({ selectedService }: FooterProps) {
           "Accept": "application/json"
         },
         body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          company: formData.company,
+          name: trimmedName,
+          email: trimmedEmail,
+          phone: trimmedPhone,
+          company: trimmedCompany,
           projectType: formData.projectType,
-          message: formData.message
+          message: trimmedMessage,
+          _gotcha: honeypot
         })
       });
 
@@ -94,17 +128,28 @@ export default function Footer({ selectedService }: FooterProps) {
         });
         
         // Clear toast after 5s
-        setTimeout(() => {
+        if (successTimerRef.current) {
+          window.clearTimeout(successTimerRef.current);
+        }
+        successTimerRef.current = window.setTimeout(() => {
           setSubmitSuccess(false);
         }, 5000);
       } else {
         const data = await response.json().catch(() => ({}));
-        const errorMessage = data.error || (data.errors && data.errors.map((err: { message: string }) => err.message).join(", ")) || "Failed to submit form.";
+        const errorMessage =
+          data.error ||
+          (Array.isArray(data.errors) &&
+            data.errors.map((err: { message?: string }) => err.message).filter(Boolean).join(", ")) ||
+          "Failed to submit form.";
         throw new Error(errorMessage);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setIsSubmitting(false);
-      setSubmitError(err.message || "An unexpected error occurred. Please try again.");
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : "An unexpected error occurred. Please try again."
+      );
     }
   };
 
@@ -118,7 +163,7 @@ export default function Footer({ selectedService }: FooterProps) {
   };
 
   return (
-    <footer id="contact" className="bg-transparent text-black dark:text-white pt-24 pb-12 relative overflow-hidden border-t border-gray-150 dark:border-transparent transition-colors duration-400">
+    <footer id="contact" className="bg-transparent text-black dark:text-white pt-24 pb-12 relative overflow-hidden border-t border-gray-200 dark:border-transparent transition-colors duration-300">
       
       {/* Red Ambient Radial Glow */}
       <div 
@@ -145,11 +190,11 @@ export default function Footer({ selectedService }: FooterProps) {
             <div className="space-y-6 pt-4 border-t border-gray-200 dark:border-white/10 max-w-sm">
               <div className="flex items-start space-x-4">
                 <div className="w-10 h-10 bg-black/5 dark:bg-white/5 border border-gray-200 dark:border-white/10 flex items-center justify-center rounded-none text-brand-primary shrink-0 mt-0.5">
-                  <MapPin size={18} />
+                  <MapPin size={18} aria-hidden="true" />
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] text-gray-400 dark:text-gray-550 uppercase block tracking-wider font-semibold">
+                    <span className="font-mono text-[10px] text-gray-400 dark:text-gray-500 uppercase block tracking-wider font-semibold">
                       OUR OFFICE ADDRESS
                     </span>
                     <a
@@ -160,14 +205,14 @@ export default function Footer({ selectedService }: FooterProps) {
                       aria-label="View Alt DOT Creative on Google Maps"
                     >
                       <span>Open Map</span>
-                      <ExternalLink size={10} />
+                      <ExternalLink size={10} aria-hidden="true" />
                     </a>
                   </div>
-                  <p className="font-sans text-sm text-gray-800 dark:text-gray-350 font-medium">
-                    House-12, Road-1, Niketon
+                  <p className="font-sans text-sm text-gray-800 dark:text-gray-300 font-medium">
+                    Niketon, Gulshan-1
                   </p>
-                  <p className="font-sans text-xs text-gray-500 dark:text-gray-455 font-light">
-                    Gulshan-1, Dhaka, Bangladesh
+                  <p className="font-sans text-xs text-gray-500 dark:text-gray-400 font-light">
+                    Dhaka, Bangladesh
                   </p>
                 </div>
               </div>
@@ -176,7 +221,7 @@ export default function Footer({ selectedService }: FooterProps) {
               <div className="overflow-hidden border border-gray-200 dark:border-white/10 bg-black/5 dark:bg-white/5 relative group">
                 <iframe
                   title="Alt DOT Creative Google Map Location - Niketon, Gulshan-1, Dhaka"
-                  src="https://maps.google.com/maps?q=House+12,+Road+1,+Niketon,+Gulshan-1,+Dhaka&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                  src="https://maps.google.com/maps?q=Niketon,+Gulshan-1,+Dhaka&t=&z=15&ie=UTF8&iwloc=&output=embed"
                   width="100%"
                   height="160"
                   style={{ border: 0 }}
@@ -190,24 +235,24 @@ export default function Footer({ selectedService }: FooterProps) {
                   rel="noopener noreferrer"
                   className="absolute bottom-2 right-2 px-2.5 py-1 bg-black/85 dark:bg-white/90 text-white dark:text-black text-[11px] font-mono font-medium flex items-center space-x-1.5 shadow-md backdrop-blur hover:bg-brand-primary hover:text-white dark:hover:bg-brand-primary dark:hover:text-white transition-colors"
                 >
-                  <MapPin size={11} />
+                  <MapPin size={11} aria-hidden="true" />
                   <span>Get Directions</span>
-                  <ExternalLink size={9} />
+                  <ExternalLink size={9} aria-hidden="true" />
                 </a>
               </div>
 
               <div className="flex items-start space-x-4">
                 <div className="w-10 h-10 bg-black/5 dark:bg-white/5 border border-gray-200 dark:border-white/10 flex items-center justify-center rounded-none text-brand-primary shrink-0">
-                  <Mail size={18} />
+                  <Mail size={18} aria-hidden="true" />
                 </div>
                 <div>
-                  <span className="font-mono text-[10px] text-gray-400 dark:text-gray-550 uppercase block tracking-wider font-semibold">
+                  <span className="font-mono text-[10px] text-gray-400 dark:text-gray-500 uppercase block tracking-wider font-semibold">
                     EMAIL INQUIRIES
                   </span>
-                  <a href="mailto:connect@altdotcreative.com" className="font-sans text-sm text-gray-800 dark:text-gray-350 font-medium hover:text-brand-primary transition-colors block">
+                  <a href="mailto:connect@altdotcreative.com" className="font-sans text-sm text-gray-800 dark:text-gray-300 font-medium hover:text-brand-primary transition-colors block">
                     connect@altdotcreative.com
                   </a>
-                  <p className="font-sans text-xs text-gray-500 dark:text-gray-455 font-light">
+                  <p className="font-sans text-xs text-gray-500 dark:text-gray-400 font-light">
                     For projects, RFPs, and global partnerships
                   </p>
                 </div>
@@ -215,16 +260,16 @@ export default function Footer({ selectedService }: FooterProps) {
 
               <div className="flex items-start space-x-4">
                 <div className="w-10 h-10 bg-black/5 dark:bg-white/5 border border-gray-200 dark:border-white/10 flex items-center justify-center rounded-none text-brand-primary shrink-0">
-                  <Phone size={18} />
+                  <Phone size={18} aria-hidden="true" />
                 </div>
                 <div>
-                  <span className="font-mono text-[10px] text-gray-400 dark:text-gray-550 uppercase block tracking-wider font-semibold">
+                  <span className="font-mono text-[10px] text-gray-400 dark:text-gray-500 uppercase block tracking-wider font-semibold">
                     CALL / WHATSAPP PRIMARY
                   </span>
-                  <a href="tel:+8801310577702" className="font-sans text-sm text-gray-800 dark:text-gray-350 font-medium hover:text-brand-primary transition-colors block">
+                  <a href="tel:+8801310577702" className="font-sans text-sm text-gray-800 dark:text-gray-300 font-medium hover:text-brand-primary transition-colors block">
                     +880 1310-577702
                   </a>
-                  <p className="font-sans text-xs text-gray-500 dark:text-gray-455 font-light">
+                  <p className="font-sans text-xs text-gray-500 dark:text-gray-400 font-light">
                     Sat - Thu, 10:00 AM - 7:00 PM (WhatsApp 24/7 Available)
                   </p>
                 </div>
@@ -233,7 +278,7 @@ export default function Footer({ selectedService }: FooterProps) {
 
             {/* Social Media Link List */}
             <div className="space-y-3 pt-6 border-t border-gray-200 dark:border-white/10 max-w-sm">
-              <span className="font-mono text-[10px] text-gray-400 dark:text-gray-550 uppercase block tracking-wider font-semibold">
+              <span className="font-mono text-[10px] text-gray-400 dark:text-gray-500 uppercase block tracking-wider font-semibold">
                 CONNECT TO NEW CORNERS
               </span>
                 <div className="flex space-x-3">
@@ -244,7 +289,7 @@ export default function Footer({ selectedService }: FooterProps) {
                     rel="noopener noreferrer"
                     className="w-10 h-10 bg-black/5 dark:bg-white/5 border border-gray-200 dark:border-white/10 hover:bg-[#e83e27] dark:hover:bg-[#e83e27] hover:border-[#e83e27] dark:hover:border-[#e83e27] hover:text-white dark:hover:text-white flex items-center justify-center text-black dark:text-white transition-all"
                   >
-                    <Facebook size={18} />
+                    <Facebook size={18} aria-hidden="true" />
                   </a>
                   <a 
                     href="https://www.linkedin.com/company/alt-dot-creative/" 
@@ -253,7 +298,7 @@ export default function Footer({ selectedService }: FooterProps) {
                     rel="noopener noreferrer"
                     className="w-10 h-10 bg-black/5 dark:bg-white/5 border border-gray-200 dark:border-white/10 hover:bg-[#e83e27] dark:hover:bg-[#e83e27] hover:border-[#e83e27] dark:hover:border-[#e83e27] hover:text-white dark:hover:text-white flex items-center justify-center text-black dark:text-white transition-all"
                   >
-                    <Linkedin size={18} />
+                    <Linkedin size={18} aria-hidden="true" />
                   </a>
                   <a 
                     href="https://www.instagram.com/connect.altdotcreative?utm_source=ig_web_button_share_sheet&igsi=ZDNlZDc0MzIxNw==" 
@@ -262,16 +307,7 @@ export default function Footer({ selectedService }: FooterProps) {
                     rel="noopener noreferrer"
                     className="w-10 h-10 bg-black/5 dark:bg-white/5 border border-gray-200 dark:border-white/10 hover:bg-[#e83e27] dark:hover:bg-[#e83e27] hover:border-[#e83e27] dark:hover:border-[#e83e27] hover:text-white dark:hover:text-white flex items-center justify-center text-black dark:text-white transition-all"
                   >
-                    <Instagram size={18} />
-                  </a>
-                  <a 
-                    href="https://twitter.com" 
-                    aria-label="Follow Alt DOT Creative on Twitter"
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="w-10 h-10 bg-black/5 dark:bg-white/5 border border-gray-200 dark:border-white/10 hover:bg-[#e83e27] dark:hover:bg-[#e83e27] hover:border-[#e83e27] dark:hover:border-[#e83e27] hover:text-white dark:hover:text-white flex items-center justify-center text-black dark:text-white transition-all"
-                  >
-                    <Twitter size={18} />
+                    <Instagram size={18} aria-hidden="true" />
                   </a>
               </div>
             </div>
@@ -285,10 +321,24 @@ export default function Footer({ selectedService }: FooterProps) {
               </h3>
 
               <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Hidden anti-spam honeypot field */}
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="website-field">Leave this field empty</label>
+                  <input
+                    id="website-field"
+                    name="_gotcha"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                  />
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Name field */}
                   <div className="space-y-2">
-                    <label id="lbl-name" htmlFor="name" className="font-mono text-[10px] text-gray-550 dark:text-gray-350 uppercase tracking-widest block font-bold">
+                    <label id="lbl-name" htmlFor="name" className="font-mono text-[10px] text-gray-500 dark:text-gray-300 uppercase tracking-widest block font-bold">
                       Your Full Name *
                     </label>
                     <input
@@ -296,25 +346,29 @@ export default function Footer({ selectedService }: FooterProps) {
                       type="text"
                       id="name"
                       name="name"
+                      autoComplete="name"
+                      maxLength={120}
                       value={formData.name}
                       onChange={handleInputChange}
                       placeholder="e.g. Asif Chowdhury"
-                      className="w-full bg-white dark:bg-black/45 border border-gray-350 dark:border-white/10 px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-colors"
+                      className="w-full bg-white dark:bg-black/45 border border-gray-300 dark:border-white/10 px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-colors"
                     />
                   </div>
                   {/* Company field */}
                   <div className="space-y-2">
-                    <label id="lbl-company" htmlFor="company" className="font-mono text-[10px] text-gray-555 dark:text-gray-350 uppercase tracking-widest block">
+                    <label id="lbl-company" htmlFor="company" className="font-mono text-[10px] text-gray-500 dark:text-gray-300 uppercase tracking-widest block">
                       Company / Organization
                     </label>
                     <input
                       type="text"
                       id="company"
                       name="company"
+                      autoComplete="organization"
+                      maxLength={120}
                       value={formData.company}
                       onChange={handleInputChange}
                       placeholder="e.g. Enterprise / Brand"
-                      className="w-full bg-white dark:bg-black/45 border border-gray-350 dark:border-white/10 px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-colors"
+                      className="w-full bg-white dark:bg-black/45 border border-gray-300 dark:border-white/10 px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-colors"
                     />
                   </div>
                 </div>
@@ -322,7 +376,7 @@ export default function Footer({ selectedService }: FooterProps) {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Email field */}
                   <div className="space-y-2">
-                    <label id="lbl-email" htmlFor="email" className="font-mono text-[10px] text-gray-555 dark:text-gray-350 uppercase tracking-widest block font-bold">
+                    <label id="lbl-email" htmlFor="email" className="font-mono text-[10px] text-gray-500 dark:text-gray-300 uppercase tracking-widest block font-bold">
                       Email Address *
                     </label>
                     <input
@@ -330,26 +384,30 @@ export default function Footer({ selectedService }: FooterProps) {
                       type="email"
                       id="email"
                       name="email"
+                      autoComplete="email"
+                      maxLength={160}
                       value={formData.email}
                       onChange={handleInputChange}
                       placeholder="e.g. asif@company.com"
-                      className="w-full bg-white dark:bg-black/45 border border-gray-350 dark:border-white/10 px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-colors"
+                      className="w-full bg-white dark:bg-black/45 border border-gray-300 dark:border-white/10 px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-colors"
                     />
                   </div>
                   {/* Phone field */}
                   <div className="space-y-2">
-                    <label id="lbl-phone" htmlFor="phone" className="font-mono text-[10px] text-gray-555 dark:text-gray-350 uppercase tracking-widest block font-bold">
+                    <label id="lbl-phone" htmlFor="phone" className="font-mono text-[10px] text-gray-500 dark:text-gray-300 uppercase tracking-widest block font-bold">
                       Phone Number *
                     </label>
                     <input
                       required
-                      type="text"
+                      type="tel"
                       id="phone"
                       name="phone"
+                      autoComplete="tel"
+                      maxLength={32}
                       value={formData.phone}
                       onChange={handleInputChange}
                       placeholder="e.g. +880 1711 XXX XXX"
-                      className="w-full bg-white dark:bg-black/45 border border-gray-350 dark:border-white/10 px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-colors"
+                      className="w-full bg-white dark:bg-black/45 border border-gray-300 dark:border-white/10 px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-colors"
                     />
                   </div>
                 </div>
@@ -357,7 +415,7 @@ export default function Footer({ selectedService }: FooterProps) {
                 {/* Dropdown Project category */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <label id="lbl-project-type" htmlFor="projectType" className="font-mono text-[10px] text-gray-555 dark:text-gray-350 uppercase tracking-widest block font-bold">
+                    <label id="lbl-project-type" htmlFor="projectType" className="font-mono text-[10px] text-gray-500 dark:text-gray-300 uppercase tracking-widest block font-bold">
                       Service Pillar / Campaign Target
                     </label>
                     {selectedService && (
@@ -374,7 +432,7 @@ export default function Footer({ selectedService }: FooterProps) {
                     className={`w-full bg-white dark:bg-black border px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-colors ${
                       isServiceHighlighted
                         ? "border-[#e83e27] ring-1 ring-[#e83e27]"
-                        : "border-gray-350 dark:border-white/10"
+                        : "border-gray-300 dark:border-white/10"
                     }`}
                   >
                     <option value="Content Creation">01 — Content Creation</option>
@@ -389,7 +447,7 @@ export default function Footer({ selectedService }: FooterProps) {
 
                 {/* Text Message block */}
                 <div className="space-y-2">
-                  <label id="lbl-message" htmlFor="message" className="font-mono text-[10px] text-gray-555 dark:text-gray-350 uppercase tracking-widest block font-bold">
+                  <label id="lbl-message" htmlFor="message" className="font-mono text-[10px] text-gray-500 dark:text-gray-300 uppercase tracking-widest block font-bold">
                     Message / Campaign Brief details *
                   </label>
                   <textarea
@@ -397,10 +455,11 @@ export default function Footer({ selectedService }: FooterProps) {
                     id="message"
                     name="message"
                     rows={4}
+                    maxLength={2500}
                     value={formData.message}
                     onChange={handleInputChange}
                     placeholder="Briefly state your vision, timeframe, and major deliverables needed..."
-                    className="w-full bg-white dark:bg-black/45 border border-gray-350 dark:border-white/10 px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-colors resize-none"
+                    className="w-full bg-white dark:bg-black/45 border border-gray-300 dark:border-white/10 px-4 py-3 text-sm text-black dark:text-white focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-colors resize-none"
                   />
                 </div>
 
@@ -415,8 +474,8 @@ export default function Footer({ selectedService }: FooterProps) {
                       <span className="animate-pulse">TRANSMITTING BRIEF DATA...</span>
                     ) : (
                       <>
-                        <Send size={14} />
-                        <span>Deliver Brief to Alt <span className="text-brand-primary font-bold">DOT</span> Creative</span>
+                        <Send size={14} aria-hidden="true" />
+                        <span>Deliver Brief to Alt <span className="text-[#ff7a66] font-extrabold">DOT</span> Creative</span>
                       </>
                     )}
                   </button>
@@ -428,24 +487,27 @@ export default function Footer({ selectedService }: FooterProps) {
                 {submitSuccess && (
                   <motion.div
                     id="toast-success"
+                    role="status"
+                    aria-live="polite"
                     initial={{ opacity: 0, y: 10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     className="absolute inset-0 bg-white dark:bg-black/95 flex flex-col items-center justify-center text-center p-8 z-20 border border-gray-300 dark:border-white/10"
                   >
-                    <CheckCircle size={48} className="text-emerald-500 mb-4 animate-bounce" />
+                    <CheckCircle size={48} className="text-emerald-500 mb-4" aria-hidden="true" />
                     <h4 className="font-display font-black text-2xl text-black dark:text-white mb-2">
                       Brief Received Successfully!
                     </h4>
-                    <p className="font-sans text-xs text-gray-550 dark:text-gray-400 max-w-sm leading-relaxed mb-6">
+                    <p className="font-sans text-xs text-gray-500 dark:text-gray-400 max-w-sm leading-relaxed mb-6">
                       An Account Director at Alt <span className="text-brand-primary font-bold">DOT</span> Creative is already reviewing your details. We will touch base shortly.
                     </p>
                     <button
                       id="close-success-toast"
+                      type="button"
                       onClick={() => setSubmitSuccess(false)}
                       className="btn-liquid-glass-primary font-sans text-xs py-2.5 px-6 rounded-full font-bold transition-all duration-200 hover:scale-[1.04] active:scale-[0.96] cursor-pointer"
                     >
-                      Reforge Another Form
+                      Send Another Brief
                     </button>
                   </motion.div>
                 )}
@@ -456,12 +518,13 @@ export default function Footer({ selectedService }: FooterProps) {
                 {submitError && (
                   <motion.div
                     id="toast-error"
+                    role="alert"
                     initial={{ opacity: 0, y: 10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     className="absolute inset-0 bg-white dark:bg-black/95 flex flex-col items-center justify-center text-center p-8 z-20 border border-red-300 dark:border-red-500/20"
                   >
-                    <XCircle size={48} className="text-red-500 mb-4 animate-bounce" />
+                    <XCircle size={48} className="text-red-500 mb-4" aria-hidden="true" />
                     <h4 className="font-display font-black text-2xl text-black dark:text-white mb-2">
                       Submission Failed
                     </h4>
@@ -470,6 +533,7 @@ export default function Footer({ selectedService }: FooterProps) {
                     </p>
                     <button
                       id="close-error-toast"
+                      type="button"
                       onClick={() => setSubmitError(null)}
                       className="btn-liquid-glass-primary font-sans text-xs py-2.5 px-6 rounded-full font-bold transition-all duration-200 hover:scale-[1.04] active:scale-[0.96] cursor-pointer bg-red-500 hover:bg-red-600 border-red-500 text-white"
                     >
@@ -484,7 +548,7 @@ export default function Footer({ selectedService }: FooterProps) {
 
         {/* Footer Base Linkages and Credits */}
         <div className="border-t border-gray-200 dark:border-white/10 pt-12 mt-12 flex flex-col sm:flex-row justify-between items-center gap-6">
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1 text-xs text-gray-400 dark:text-gray-550 font-mono">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1 text-xs text-gray-400 dark:text-gray-500 font-mono">
             <span>© {new Date().getFullYear()} Alt <span className="text-brand-primary font-bold">DOT</span> Creative. Niketon, Gulshan-1, Dhaka, Bangladesh.</span>
             <span aria-hidden="true">|</span>
             <a href="mailto:connect@altdotcreative.com" className="hover:text-black dark:hover:text-white transition-colors">connect@altdotcreative.com</a>
@@ -492,12 +556,13 @@ export default function Footer({ selectedService }: FooterProps) {
 
           <button
             id="back-to-top-btn"
+            type="button"
             onClick={scrollToTop}
-            className="btn-liquid-glass group flex items-center space-x-2 text-xs font-sans text-gray-450 dark:text-gray-400 hover:text-brand-primary dark:hover:text-white transition-all font-bold uppercase tracking-wider cursor-pointer py-2 px-4 rounded-full hover:scale-105 active:scale-95 duration-200 shadow-sm"
+            className="btn-liquid-glass group flex items-center space-x-2 text-xs font-sans text-gray-400 hover:text-brand-primary dark:hover:text-white transition-all font-bold uppercase tracking-wider cursor-pointer py-2 px-4 rounded-full hover:scale-105 active:scale-95 duration-200 shadow-sm"
             aria-label="Back to top"
           >
             <span>Top of Board</span>
-            <ArrowUp size={14} className="transform group-hover:-translate-y-1 transition-transform" />
+            <ArrowUp size={14} className="transform group-hover:-translate-y-1 transition-transform" aria-hidden="true" />
           </button>
         </div>
       </div>

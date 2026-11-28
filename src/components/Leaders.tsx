@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { Linkedin, Mail, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { Leader } from "../types";
@@ -64,10 +64,35 @@ const LEADERS_DATA: Leader[] = [
 
 export default function Leaders() {
   const [showAll, setShowAll] = useState(false);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const displayedLeaders = showAll ? LEADERS_DATA : LEADERS_DATA.slice(0, 8);
 
+  const handleLeaderImageError = (
+    e: SyntheticEvent<HTMLImageElement>,
+    leader: Leader
+  ) => {
+    const img = e.currentTarget;
+    const driveMatch = leader.imageUrl.match(/lh3\.googleusercontent\.com\/d\/([^/?]+)/);
+    if (driveMatch) {
+      const fallbackUrl = `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w800`;
+      if (img.src !== fallbackUrl) {
+        img.src = fallbackUrl;
+        return;
+      }
+    }
+    setFailedImages((prev) => ({ ...prev, [leader.id]: true }));
+  };
+
+  const getInitials = (name: string) =>
+    name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("");
+
   return (
-    <section id="leaders" className="py-24 bg-transparent border-t border-gray-100 dark:border-white/10 transition-colors duration-400">
+    <section id="leaders" className="py-24 bg-transparent border-t border-gray-100 dark:border-white/10 transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         
         {/* Editorial Header Section */}
@@ -76,7 +101,7 @@ export default function Leaders() {
             The Talent Powering Our Agency
           </span>
           <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-black dark:text-white leading-tight">
-            Meet The Minds<span className="text-brand-primary animate-pulse">.</span>
+            Meet The Minds<span className="text-brand-primary">.</span>
           </h2>
           <p className="font-sans text-gray-500 dark:text-gray-400 text-sm sm:text-base font-light max-w-2xl leading-relaxed">
             Our greatest strength and future potential come directly from the individual mastery of our core team—directors, editors, designers, and strategists whose cross-industry track record spans popular campaigns for bKash, Honda Bangladesh, Sheba Platform, Asix Bangladesh, and national Government initiatives.
@@ -90,24 +115,32 @@ export default function Leaders() {
               <motion.div
                 key={leader.id}
                 id={`leader-card-${leader.id}`}
-                viewport={{ once: true, margin: "-100px" }}
+                viewport={{ once: true, margin: "-80px" }}
                 initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -30 }}
-                transition={{ duration: 0.5, delay: index * 0.05 }}
-                className="group flex flex-col justify-between bg-white dark:bg-[#0e0f12] border border-gray-150 dark:border-white/10 p-6 hover:border-[#e83e27] dark:hover:border-[#e83e27] shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                transition={{ duration: 0.45, delay: (index % 3) * 0.06 }}
+                className="group flex flex-col justify-between bg-white dark:bg-[#0e0f12] border border-gray-200 dark:border-white/10 p-6 hover:border-[#e83e27] dark:hover:border-[#e83e27] shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
               >
                 <div>
-                  {/* Image Placeholder Frame */}
-                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-gray-100 dark:bg-white/5 border border-gray-150 dark:border-white/5 mb-6">
-                    <img
-                      src={leader.imageUrl}
-                      alt={leader.name}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      style={{ filter: "none", WebkitFilter: "none" }}
-                      className="w-full h-full object-cover filter-none grayscale-0 group-hover:scale-102 transition-transform duration-500 ease-out"
-                    />
+                  {/* Portrait Frame */}
+                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/5 mb-6 flex items-center justify-center">
+                    {failedImages[leader.id] ? (
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-[#14161B] text-white/80">
+                        <span className="font-display font-black text-4xl tracking-tight text-[#e83e27]">
+                          {getInitials(leader.name)}
+                        </span>
+                      </div>
+                    ) : (
+                      <img
+                        src={leader.imageUrl}
+                        alt={leader.name}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => handleLeaderImageError(e, leader)}
+                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500 ease-out"
+                      />
+                    )}
                   </div>
 
                   {/* Info and Role */}
@@ -126,7 +159,7 @@ export default function Leaders() {
                 {/* Leader Linkages Base */}
                 <div className="flex justify-between items-center pt-6 mt-6 border-t border-gray-100 dark:border-white/5 text-xs font-sans">
                   <span
-                    className="font-mono text-[9px] text-gray-400 dark:text-gray-550 group-hover:text-black dark:group-hover:text-white transition-colors uppercase"
+                    className="font-mono text-[9px] text-gray-400 dark:text-gray-500 group-hover:text-black dark:group-hover:text-white transition-colors uppercase"
                     aria-hidden="true"
                   >
                     {leader.location || "Niketon Hub Board"}
@@ -168,11 +201,12 @@ export default function Leaders() {
         {LEADERS_DATA.length > 8 && (
           <div className="flex justify-center mt-12">
             <button
+              type="button"
               onClick={() => setShowAll(!showAll)}
-              className="flex items-center space-x-2 bg-white dark:bg-[#121212] hover:bg-black dark:hover:bg-[#e83e27] text-black dark:text-white hover:text-white border border-gray-200 dark:border-white/10 px-8 py-3.5 font-sans text-xs tracking-widest uppercase font-bold transition-all duration-300 shadow-sm hover:shadow-md active:scale-98"
+              className="flex items-center space-x-2 bg-white dark:bg-[#121212] hover:bg-black dark:hover:bg-[#e83e27] text-black dark:text-white hover:text-white border border-gray-200 dark:border-white/10 px-8 py-3.5 font-sans text-xs tracking-widest uppercase font-bold transition-all duration-300 shadow-sm hover:shadow-md active:scale-[0.98] cursor-pointer"
             >
               <span>{showAll ? "Show Less" : "Show More Leaders"}</span>
-              {showAll ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              {showAll ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
             </button>
           </div>
         )}

@@ -1,7 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
 @import "tailwindcss";
 
-@variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   /* Dynamic Responsive Typographies exclusively configured with Montserrat */
@@ -46,34 +45,17 @@
   background: #e83e27;
 }
 
-/* Dark mode scrollbars */
-.dark ::-webkit-scrollbar-track {
-  background: #0A0B0D;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: #FBFBFA;
-  border: 3px solid #0A0B0D;
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #e83e27;
-}
-
 /* Base interactive transitions & Global Typography - Strictly Montserrat Across All Elements */
 *, html, body, input, button, textarea, select, code, pre, kbd {
   font-family: "Montserrat", sans-serif;
 }
 
-html {
+html,
+html.dark {
   scroll-behavior: smooth;
   background-color: #050505;
   color: #F3F4F6;
   transition: background-color 0.4s ease, color 0.4s ease;
-}
-
-.dark html {
-  background-color: #050505;
 }
 
 /* Liquid Glass Buttons Aesthetic */
@@ -101,23 +83,24 @@ html {
 }
 
 .btn-liquid-glass-primary {
-  background: rgba(232, 62, 39, 0.12);
+  background: rgba(232, 62, 39, 0.16);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(232, 62, 39, 0.3);
-  color: #e83e27;
+  border: 1px solid rgba(232, 62, 39, 0.45);
+  color: #ffffff;
   box-shadow: 
-    0 4px 24px rgba(232, 62, 39, 0.1), 
+    0 4px 24px rgba(232, 62, 39, 0.14), 
     inset 0 1px 2px rgba(255, 255, 255, 0.3), 
-    inset 0 -1px 2px rgba(232, 62, 39, 0.2);
+    inset 0 -1px 2px rgba(232, 62, 39, 0.25);
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   overflow: hidden;
 }
 
 .dark .btn-liquid-glass-primary {
-  background: rgba(232, 62, 39, 0.18);
-  border: 1px solid rgba(232, 62, 39, 0.4);
+  background: rgba(232, 62, 39, 0.22);
+  border: 1px solid rgba(232, 62, 39, 0.5);
+  color: #ffffff;
 }
 
 /* Hover Liquid Sheen Animation */
@@ -173,29 +156,23 @@ html {
 }
 
 .btn-liquid-glass-primary:hover {
-  background: rgba(232, 62, 39, 0.25);
-  border-color: rgba(232, 62, 39, 0.6);
+  background: rgba(232, 62, 39, 0.32);
+  border-color: rgba(232, 62, 39, 0.7);
   transform: translateY(-2px);
   box-shadow: 
-    0 8px 32px rgba(232, 62, 39, 0.2), 
+    0 8px 32px rgba(232, 62, 39, 0.25), 
     inset 0 1px 2px rgba(255, 255, 255, 0.45), 
     inset 0 -1px 2px rgba(232, 62, 39, 0.3);
 }
 
 .dark .btn-liquid-glass-primary:hover {
-  background: rgba(232, 62, 39, 0.35);
-  border-color: rgba(232, 62, 39, 0.7);
+  background: rgba(232, 62, 39, 0.4);
+  border-color: rgba(232, 62, 39, 0.8);
 }
 
 .btn-liquid-glass:active,
 .btn-liquid-glass-primary:active {
   transform: translateY(1px) scale(0.97);
-}
-
-/* Modern Rendering Performance Optimizations */
-.optimize-gpu {
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
 }
 
 .content-visibility-lazy {
@@ -228,6 +205,15 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html,
+  html.dark {
+    scroll-behavior: auto;
+  }
+
+  .animate-infinite-scroll {
+    animation: none;
+  }
+
   .hero-fade-slide,
   .hero-fade-slide-delay-1,
   .hero-fade-slide-delay-2 {

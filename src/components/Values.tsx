@@ -1,8 +1,8 @@
-import { Sparkles, Zap, Heart, Flame, Layers, Globe } from "lucide-react";
+import { Sparkles, Zap, Heart, Flame, Layers, Globe, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { CoreValue } from "../types";
 
-const VALUES_DATA: (CoreValue & { icon: any })[] = [
+const VALUES_DATA: (CoreValue & { icon: LucideIcon })[] = [
   {
     id: "creativity",
     title: "Creativity",
@@ -49,7 +49,7 @@ const VALUES_DATA: (CoreValue & { icon: any })[] = [
 
 export default function Values() {
   return (
-    <section id="values" className="py-24 bg-transparent relative border-t border-gray-150 dark:border-white/10 transition-colors duration-400">
+    <section id="values" className="py-24 bg-transparent relative border-t border-gray-200 dark:border-white/10 transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         
         {/* Header Block Section */}
@@ -62,7 +62,7 @@ export default function Values() {
         >
           <div className="lg:col-span-5 space-y-4">
             <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-black dark:text-white leading-none">
-              Shattering the Status Quo<span className="text-brand-primary animate-pulse">.</span>
+              Shattering the Status Quo<span className="text-brand-primary">.</span>
             </h2>
           </div>
           <div className="lg:col-span-7">
@@ -89,17 +89,17 @@ export default function Values() {
                   damping: 15,
                   delay: idx * 0.1
                 }}
-                className="group relative bg-white dark:bg-[#0E0F12] border border-gray-150 dark:border-white/10 p-8 flex flex-col justify-between hover:border-[#e83e27] dark:hover:border-[#e83e27] shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 rounded-none overflow-hidden"
+                className="group relative bg-white dark:bg-[#0E0F12] border border-gray-200 dark:border-white/10 p-8 flex flex-col justify-between hover:border-[#e83e27] dark:hover:border-[#e83e27] shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 rounded-none overflow-hidden"
               >
                 {/* Visual Background decorative stamp */}
-                <div className="absolute -right-6 -top-6 text-gray-150 dark:text-white/5 font-display font-black text-8xl pointer-events-none select-none group-hover:text-brand-primary/5 dark:group-hover:text-brand-primary/10 transition-colors">
+                <div className="absolute -right-6 -top-6 text-gray-200 dark:text-white/5 font-display font-black text-8xl pointer-events-none select-none group-hover:text-brand-primary/5 dark:group-hover:text-brand-primary/10 transition-colors" aria-hidden="true">
                   0{idx + 1}
                 </div>
 
                 <div className="space-y-6 relative z-10">
                   {/* Floating Icon Box */}
-                  <div className="w-12 h-12 bg-black dark:bg-[#1C1C1C] text-white dark:text-gray-250 group-hover:bg-[#e83e27] dark:group-hover:bg-[#e83e27] duration-300 flex items-center justify-center rounded-none">
-                    <IconComponent size={24} className="group-hover:rotate-12 transition-transform duration-300" />
+                  <div className="w-12 h-12 bg-black dark:bg-[#1C1C1C] text-white dark:text-gray-200 group-hover:bg-[#e83e27] dark:group-hover:bg-[#e83e27] duration-300 flex items-center justify-center rounded-none">
+                    <IconComponent size={24} className="group-hover:rotate-12 transition-transform duration-300" aria-hidden="true" />
                   </div>
 
                   {/* Text Container */}
@@ -136,6 +136,7 @@ export default function Values() {
           <div className="relative z-10">
             <button
               id="values-cta-contact"
+              type="button"
               onClick={() => {
                 const contactSec = document.getElementById("contact");
                 if (contactSec) contactSec.scrollIntoView({ behavior: 'smooth' });

@@ -136,10 +136,36 @@ function AnimatedCounter({
 }
 
 export default function Clients() {
+  const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
+
+  const markLogoFailed = (clientId: string) => {
+    setFailedLogos((prev) => (prev[clientId] ? prev : { ...prev, [clientId]: true }));
+  };
+
+  const renderLogo = (client: Client, altText: string, imgClassName: string) => {
+    if (client.bgImage && !failedLogos[client.id]) {
+      return (
+        <img
+          src={client.bgImage}
+          alt={altText}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => markLogoFailed(client.id)}
+          className={imgClassName}
+        />
+      );
+    }
+    return (
+      <span className="font-display font-bold text-xs tracking-widest text-black uppercase text-center">
+        {client.logoText}
+      </span>
+    );
+  };
+
   return (
     <section
       id="clients"
-      className="py-24 bg-transparent text-black dark:text-white overflow-hidden relative border-t border-gray-100 dark:border-white/10 transition-colors duration-400"
+      className="py-24 bg-transparent text-black dark:text-white overflow-hidden relative border-t border-gray-100 dark:border-white/10 transition-colors duration-300"
     >
       {/* Soft color highlights */}
       <div
@@ -165,14 +191,14 @@ export default function Clients() {
       </div>
 
       {/* Infinite Horizontal Marquee: Only the first 5-brand primary list is exposed semantically; all cloned tracks aria-hidden */}
-      <div className="relative w-full overflow-hidden bg-gray-50/80 dark:bg-[#121212]/30 border-y border-gray-150 dark:border-white/10 py-10 mb-16 select-none transition-colors duration-300">
+      <div className="relative w-full overflow-hidden bg-gray-50/80 dark:bg-[#121212]/30 border-y border-gray-200 dark:border-white/10 py-10 mb-16 select-none transition-colors duration-300">
         {/* Shadow Overlays to hide edge clips */}
         <div
-          className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-[#FAFAF9] dark:from-[#050505] to-transparent z-15 pointer-events-none transition-all"
+          className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-[#FAFAF9] dark:from-[#050505] to-transparent z-20 pointer-events-none transition-all"
           aria-hidden="true"
         />
         <div
-          className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-[#FAFAF9] dark:from-[#050505] to-transparent z-15 pointer-events-none transition-all"
+          className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-[#FAFAF9] dark:from-[#050505] to-transparent z-20 pointer-events-none transition-all"
           aria-hidden="true"
         />
 
@@ -184,19 +210,7 @@ export default function Clients() {
                 key={`${client.id}-marquee-primary`}
                 className="flex items-center justify-center bg-white dark:bg-white border border-gray-200 dark:border-gray-100/20 px-6 py-3 hover:bg-[#e83e27]/5 hover:border-[#e83e27]/40 hover:shadow-md transition-all duration-300 h-16 w-40 rounded-md shadow-xs"
               >
-                {client.bgImage ? (
-                  <img
-                    src={client.bgImage}
-                    alt={client.name}
-                    loading="lazy"
-                    className="h-10 w-auto object-contain max-w-full"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <span className="font-display font-semibold text-xs tracking-widest text-black uppercase">
-                    {client.logoText}
-                  </span>
-                )}
+                {renderLogo(client, client.name, "h-10 w-auto object-contain max-w-full")}
               </div>
             ))}
 
@@ -207,19 +221,7 @@ export default function Clients() {
                   key={`${client.id}-marquee-clone1-${idx}`}
                   className="flex items-center justify-center bg-white dark:bg-white border border-gray-200 dark:border-gray-100/20 px-6 py-3 hover:bg-[#e83e27]/5 hover:border-[#e83e27]/40 hover:shadow-md transition-all duration-300 h-16 w-40 rounded-md shadow-xs"
                 >
-                  {client.bgImage ? (
-                    <img
-                      src={client.bgImage}
-                      alt=""
-                      loading="lazy"
-                      className="h-10 w-auto object-contain max-w-full"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <span className="font-display font-semibold text-xs tracking-widest text-black uppercase">
-                      {client.logoText}
-                    </span>
-                  )}
+                  {renderLogo(client, "", "h-10 w-auto object-contain max-w-full")}
                 </div>
               ))}
             </div>
@@ -235,19 +237,7 @@ export default function Clients() {
                 key={`${client.id}-marquee-clone2-${idx}`}
                 className="flex items-center justify-center bg-white dark:bg-white border border-gray-200 dark:border-gray-100/20 px-6 py-3 hover:bg-[#e83e27]/5 hover:border-[#e83e27]/40 hover:shadow-md transition-all duration-300 h-16 w-40 rounded-md shadow-xs"
               >
-                {client.bgImage ? (
-                  <img
-                    src={client.bgImage}
-                    alt=""
-                    loading="lazy"
-                    className="h-10 w-auto object-contain max-w-full"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <span className="font-display font-semibold text-xs tracking-widest text-black uppercase">
-                    {client.logoText}
-                  </span>
-                )}
+                {renderLogo(client, "", "h-10 w-auto object-contain max-w-full")}
               </div>
             ))}
           </div>
@@ -261,18 +251,26 @@ export default function Clients() {
             <div
               key={client.id}
               id={`client-card-${client.id}`}
-              className="relative overflow-hidden bg-white dark:bg-[#0E0F12] border border-gray-150 dark:border-white/10 p-5 sm:p-6 flex flex-col justify-end aspect-[4/3] group hover:border-[#e83e27] dark:hover:border-[#e83e27] shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300"
+              className="relative overflow-hidden bg-white dark:bg-[#0E0F12] border border-gray-200 dark:border-white/10 p-5 sm:p-6 flex flex-col justify-between aspect-[4/3] group hover:border-[#e83e27] dark:hover:border-[#e83e27] shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300"
             >
-              {/* Brand-specific Background Image */}
-              {client.bgImage && (
-                <div
-                  className="absolute inset-x-5 sm:inset-x-6 top-5 sm:top-6 bottom-14 sm:bottom-16 bg-contain bg-no-repeat bg-center scale-100 group-hover:scale-105 transition-transform duration-700 opacity-95 pointer-events-none z-0"
-                  style={{
-                    backgroundImage: `url(${client.bgImage})`,
-                  }}
-                  aria-hidden="true"
-                />
-              )}
+              {/* Brand-specific Logo Visual with Graceful Fallback */}
+              <div className="flex-1 flex items-center justify-center pb-3 overflow-hidden">
+                {client.bgImage && !failedLogos[client.id] ? (
+                  <img
+                    src={client.bgImage}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={() => markLogoFailed(client.id)}
+                    className="max-h-full max-w-full object-contain scale-100 group-hover:scale-105 transition-transform duration-700 opacity-95 pointer-events-none"
+                  />
+                ) : (
+                  <span className="font-display font-black text-lg tracking-wider text-gray-800 dark:text-white uppercase text-center">
+                    {client.logoText}
+                  </span>
+                )}
+              </div>
 
               <div className="relative z-10 mt-auto">
                 <p className="font-sans text-[11px] sm:text-xs text-gray-800 dark:text-gray-200 font-semibold tracking-wide leading-snug">

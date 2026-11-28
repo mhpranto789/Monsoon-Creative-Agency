@@ -38,7 +38,7 @@ export default function Faq() {
   return (
     <section
       id="faq"
-      className="py-24 bg-transparent relative border-t border-gray-150 dark:border-white/10 transition-colors duration-400"
+      className="py-24 bg-transparent relative border-t border-gray-200 dark:border-white/10 transition-colors duration-300"
     >
       {/* Dynamic graphic backgrounds */}
       <div
@@ -93,7 +93,7 @@ export default function Faq() {
               className={`px-5 py-2 uppercase tracking-wide transition-all duration-200 rounded-full hover:scale-[1.03] active:scale-[0.97] cursor-pointer shadow-sm whitespace-nowrap shrink-0 ${
                 activeTab === tab
                   ? "btn-liquid-glass-primary"
-                  : "btn-liquid-glass text-gray-550 dark:text-gray-400 hover:text-black dark:hover:text-white"
+                  : "btn-liquid-glass text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white"
               }`}
             >
               {tab}
@@ -114,14 +114,14 @@ export default function Faq() {
                   className={`border transition-all duration-300 rounded-none overflow-hidden ${
                     isOpen
                       ? "border-[#e83e27] bg-white dark:bg-[#121212] shadow-md"
-                      : "border-gray-150 dark:border-white/10 bg-white/80 dark:bg-[#121212]/65 hover:border-gray-300 dark:hover:border-white/20"
+                      : "border-gray-200 dark:border-white/10 bg-white/80 dark:bg-[#121212]/65 hover:border-gray-300 dark:hover:border-white/20"
                   }`}
                 >
                   {/* Accordion Header Action button */}
                   <button
                     type="button"
                     onClick={() => toggleItem(faq.id)}
-                    className="w-full px-6 py-5 flex items-center justify-between text-left cursor-pointer group focus:outline-none"
+                    className="w-full px-6 py-5 flex items-center justify-between text-left cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e83e27]"
                     aria-expanded={isOpen}
                     aria-controls={`faq-panel-${faq.id}`}
                   >
@@ -136,7 +136,7 @@ export default function Faq() {
                         {faq.category}
                       </span>
                       <h3
-                        className={`font-display font-bold text-sm md:text-base leading-snug transition-colors duration-250 ${
+                        className={`font-display font-bold text-sm md:text-base leading-snug transition-colors duration-200 ${
                           isOpen
                             ? "text-[#e83e27]"
                             : "text-black dark:text-white group-hover:text-black dark:group-hover:text-white"
@@ -161,6 +161,7 @@ export default function Faq() {
                   {/* Accordion Panel Content (mounted in DOM for search/AI crawlability) */}
                   <motion.div
                     id={`faq-panel-${faq.id}`}
+                    aria-hidden={!isOpen}
                     initial={false}
                     animate={
                       isOpen
@@ -201,7 +202,9 @@ export default function Faq() {
                   </a>{" "}
                   or WhatsApp{" "}
                   <a
-                    href="tel:+8801310577702"
+                    href="https://wa.me/8801310577702"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="text-white hover:text-[#e83e27] underline"
                   >
                     +880 1310-577702
@@ -212,7 +215,7 @@ export default function Faq() {
 
               <div className="pt-4 border-t border-white/5 space-y-4">
                 <p className="text-xs text-gray-400 font-mono">
-                  House-12, Road-1, Niketon, Gulshan-1, Dhaka
+                  Niketon, Gulshan-1, Dhaka
                 </p>
 
                 <button

@@ -14,15 +14,31 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Lock page scroll & allow Escape dismissal while mobile menu is open
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMobileMenuOpen]);
 
   const menuItems = [
     { label: "Home", id: "home" },
@@ -58,6 +74,7 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
           {/* Logo */}
           <button
             id="navbar-logo"
+            type="button"
             onClick={() => handleItemClick("home")}
             className="group flex items-center space-x-3 text-left cursor-pointer transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] shrink-0"
           >
@@ -68,7 +85,10 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-contain rounded"
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src = "/logo.png";
+                  const img = e.currentTarget;
+                  if (!img.src.endsWith("/logo.png")) {
+                    img.src = "/logo.png";
+                  }
                 }}
               />
             </div>
@@ -87,6 +107,7 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
             {menuItems.map((item) => (
               <button
                 key={item.id}
+                type="button"
                 id={`nav-item-${item.id}`}
                 onClick={() => handleItemClick(item.id)}
                 className={`text-sm font-medium transition-colors relative py-1 cursor-pointer whitespace-nowrap shrink-0 ${
@@ -108,11 +129,12 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
 
             <button
               id="nav-cta-contact"
+              type="button"
               onClick={() => handleItemClick("contact")}
               className="btn-liquid-glass-primary group flex items-center space-x-1.5 transition-all duration-200 rounded-full cursor-pointer px-5 py-2 hover:scale-[1.04] active:scale-[0.96] shadow-sm hover:shadow-md whitespace-nowrap shrink-0"
             >
               <span className="text-xs font-semibold">Let's Talk</span>
-              <ArrowUpRight size={13} className="transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              <ArrowUpRight size={13} className="transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
             </button>
           </nav>
 
@@ -121,11 +143,14 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
             {/* Mobile Menu Button */}
             <button
               id="mobile-menu-toggle"
+              type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="btn-liquid-glass p-2.5 text-white rounded-full hover:scale-110 active:scale-95 focus:outline-none cursor-pointer flex items-center justify-center shadow-sm transition-all duration-200"
-              aria-label="Toggle Menu"
+              className="btn-liquid-glass p-2.5 text-white rounded-full hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e83e27] cursor-pointer flex items-center justify-center shadow-sm transition-all duration-200"
+              aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
             >
-              {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              {isMobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
             </button>
           </div>
         </div>
@@ -142,10 +167,11 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
             transition={{ duration: 0.2 }}
             className="fixed inset-0 z-40 bg-[#060709]/95 backdrop-blur-xl pt-28 px-8 flex flex-col justify-between"
           >
-            <nav id="mobile-nav" aria-label="Mobile navigation" className="flex flex-col space-y-5">
+            <nav id="mobile-nav" aria-label="Mobile navigation" className="flex flex-col space-y-5 overflow-y-auto">
               {menuItems.map((item, index) => (
                 <motion.button
                   key={item.id}
+                  type="button"
                   id={`mobile-nav-item-${item.id}`}
                   initial={{ opacity: 0, x: -25 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -175,8 +201,8 @@ export default function Navbar({ onNavigate, activeSection, onOpenFoodWork }: Na
                 </a>
               </div>
               <div className="pt-1">
-                <p className="text-gray-300 text-sm font-medium">House-12, Road-1, Niketon</p>
-                <p className="text-gray-400 text-xs font-light">Gulshan-1, Dhaka, Bangladesh</p>
+                <p className="text-gray-300 text-sm font-medium">Niketon, Gulshan-1</p>
+                <p className="text-gray-400 text-xs font-light">Dhaka, Bangladesh</p>
               </div>
               <div className="pt-1">
                 <a 

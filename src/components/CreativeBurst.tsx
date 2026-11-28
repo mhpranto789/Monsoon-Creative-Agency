@@ -1,5 +1,5 @@
-import type { CSSProperties } from "react";
-import { motion } from "motion/react";
+import type { CSSProperties, KeyboardEvent } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { SERVICES_DATA } from "./Services";
 
 interface CreativeBurstProps {
@@ -71,6 +71,15 @@ const AMBIENT_SPARKS = [
 export default function CreativeBurst({
   onSelectServiceCard,
 }: CreativeBurstProps) {
+  const prefersReducedMotion = useReducedMotion();
+
+  const handleBrainKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onSelectServiceCard?.(SERVICES_DATA[0].id);
+    }
+  };
+
   return (
     <div className="brain-flight-stage relative w-full max-w-[540px] lg:max-w-[600px] min-h-[480px] sm:min-h-[580px] lg:min-h-[660px] flex flex-col items-center justify-end select-none">
       {/* Ambient Depth Glow behind Brain */}
@@ -152,12 +161,20 @@ export default function CreativeBurst({
 
         {/* Colorful Human Brain Vector Base */}
         <motion.div
-          className="absolute left-1/2 -translate-x-1/2 bottom-2 sm:bottom-4 w-[290px] h-[265px] sm:w-[390px] sm:h-[355px] lg:w-[465px] lg:h-[420px] z-10 cursor-pointer origin-bottom"
-          whileHover={{
-            scale: 1.04,
-            y: -6,
-            rotate: 1.5,
-          }}
+          role="button"
+          tabIndex={0}
+          aria-label="Explore Alt DOT Creative Services"
+          onKeyDown={handleBrainKeyDown}
+          className="absolute left-1/2 -translate-x-1/2 bottom-2 sm:bottom-4 w-[290px] h-[265px] sm:w-[390px] sm:h-[355px] lg:w-[465px] lg:h-[420px] z-10 cursor-pointer origin-bottom rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e83e27]"
+          whileHover={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  scale: 1.04,
+                  y: -6,
+                  rotate: 1.5,
+                }
+          }
           transition={{ type: "spring", stiffness: 320, damping: 18 }}
           onClick={() => onSelectServiceCard?.(SERVICES_DATA[0].id)}
         >
@@ -165,16 +182,28 @@ export default function CreativeBurst({
             src="https://lh3.googleusercontent.com/d/1Mrc0IVEDVeYsh7w8THAYnKE4nBiD5QlF"
             alt="Alt DOT Creative Brain Illustration launching our 6 core services"
             referrerPolicy="no-referrer"
-            animate={{
-              y: [0, -14, 0],
-              rotate: [-5, 5, -5],
+            onError={(e) => {
+              const img = e.currentTarget;
+              const fallback =
+                "https://drive.google.com/thumbnail?id=1Mrc0IVEDVeYsh7w8THAYnKE4nBiD5QlF&sz=w1000";
+              if (img.src !== fallback) {
+                img.src = fallback;
+              }
             }}
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    y: [0, -14, 0],
+                    rotate: [-5, 5, -5],
+                  }
+            }
             transition={{
               duration: 8,
               repeat: Infinity,
               ease: "easeInOut",
             }}
-            style={{ willChange: "transform" }}
+            style={{ willChange: prefersReducedMotion ? "auto" : "transform" }}
             className="w-full h-full object-contain transition-all duration-500 filter drop-shadow-[0_12px_40px_rgba(255,43,94,0.35)] hover:drop-shadow-[0_20px_60px_rgba(255,43,94,0.68)] hover:brightness-110"
           />
         </motion.div>

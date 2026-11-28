@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Services from "./components/Services";
@@ -12,20 +12,50 @@ import Footer from "./components/Footer";
 import FoodWorkPage from "./components/FoodWorkPage";
 
 export default function App() {
+  const prefersReducedMotion = useReducedMotion();
   const [currentPage, setCurrentPage] = useState<'home' | 'food-work'>('home');
   const [activeSection, setActiveSection] = useState("home");
   const [isWhatsAppOpen, setIsWhatsAppOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<{ title: string; timestamp: number } | null>(null);
   const [highlightedServiceId, setHighlightedServiceId] = useState<string | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
+  const navTimerRef = useRef<number | null>(null);
+  const whatsAppRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return () => {
       if (highlightTimerRef.current) {
         window.clearTimeout(highlightTimerRef.current);
       }
+      if (navTimerRef.current) {
+        window.clearTimeout(navTimerRef.current);
+      }
     };
   }, []);
+
+  // Dismiss WhatsApp popup on Escape key or outside click
+  useEffect(() => {
+    if (!isWhatsAppOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsWhatsAppOpen(false);
+      }
+    };
+
+    const handlePointerDown = (e: MouseEvent) => {
+      if (whatsAppRef.current && !whatsAppRef.current.contains(e.target as Node)) {
+        setIsWhatsAppOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handlePointerDown);
+    };
+  }, [isWhatsAppOpen]);
 
   // Force dark mode to be active at all times for a premium aesthetic
   useEffect(() => {
@@ -80,21 +110,24 @@ export default function App() {
       setActiveSection(currentSection);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll(); // Initial check
     return () => window.removeEventListener("scroll", handleScroll);
   }, [currentPage]);
 
+  const clearHomeUrl = () => {
+    if (window.location.pathname !== "/" || window.location.hash) {
+      window.history.pushState({}, "", "/");
+    }
+  };
+
   const navigateToPage = (page: 'home' | 'food-work') => {
     setCurrentPage(page);
     if (page === 'food-work') {
-      window.location.hash = "#food-work";
+      window.history.pushState({}, "", "/#food-work");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      if (window.location.pathname === "/food-work") {
-        window.history.pushState({}, "", "/");
-      }
-      window.location.hash = "";
+      clearHomeUrl();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
@@ -108,8 +141,9 @@ export default function App() {
 
     if (currentPage !== "home") {
       setCurrentPage("home");
-      window.location.hash = "";
-      setTimeout(() => {
+      clearHomeUrl();
+      if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
+      navTimerRef.current = window.setTimeout(() => {
         const element = document.getElementById(sectionId);
         if (element) {
           const headerOffset = 90;
@@ -170,8 +204,9 @@ export default function App() {
 
     if (currentPage !== "home") {
       setCurrentPage("home");
-      window.location.hash = "";
-      window.setTimeout(scrollToCard, 120);
+      clearHomeUrl();
+      if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
+      navTimerRef.current = window.setTimeout(scrollToCard, 120);
     } else {
       scrollToCard();
     }
@@ -180,7 +215,7 @@ export default function App() {
   return (
     <div 
       id="app-root" 
-      className="relative min-h-screen text-gray-100 antialiased selection:bg-[#e83e27] selection:text-white transition-colors duration-400 overflow-x-hidden"
+      className="relative min-h-screen text-gray-100 antialiased selection:bg-[#e83e27] selection:text-white transition-colors duration-300 overflow-x-clip"
     >
       {/* 
         Unified Animated Glass Backdrop for the Entire Website
@@ -192,63 +227,75 @@ export default function App() {
         
         {/* Soft, rotating, premium glowing orbs */}
         <motion.div
-          animate={{
-            x: [0, 90, -70, 0],
-            y: [0, -110, 90, 0],
-            scale: [1, 1.25, 0.85, 1],
-          }}
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  x: [0, 90, -70, 0],
+                  y: [0, -110, 90, 0],
+                  scale: [1, 1.25, 0.85, 1],
+                }
+          }
           transition={{
             duration: 25,
             repeat: Infinity,
             ease: "easeInOut"
           }}
-          style={{ willChange: "transform" }}
           className="absolute top-[-5%] left-[-5%] w-[55vw] h-[55vw] rounded-full bg-brand-primary/10 blur-[120px]"
         />
 
         <motion.div
-          animate={{
-            x: [0, -100, 80, 0],
-            y: [0, 90, -100, 0],
-            scale: [1, 0.9, 1.15, 1],
-          }}
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  x: [0, -100, 80, 0],
+                  y: [0, 90, -100, 0],
+                  scale: [1, 0.9, 1.15, 1],
+                }
+          }
           transition={{
             duration: 30,
             repeat: Infinity,
             ease: "easeInOut"
           }}
-          style={{ willChange: "transform" }}
           className="absolute bottom-[-10%] right-[-10%] w-[60vw] h-[60vw] rounded-full bg-blue-500/8 blur-[140px]"
         />
 
         <motion.div
-          animate={{
-            x: [0, 60, -60, 0],
-            y: [0, 70, -80, 0],
-            scale: [1, 1.1, 0.95, 1],
-          }}
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  x: [0, 60, -60, 0],
+                  y: [0, 70, -80, 0],
+                  scale: [1, 1.1, 0.95, 1],
+                }
+          }
           transition={{
             duration: 22,
             repeat: Infinity,
             ease: "easeInOut"
           }}
-          style={{ willChange: "transform" }}
-          className="absolute top-[35%] right-[10%] w-[45vw] h-[45vw] rounded-full bg-purple-600/6 blur-[110px]"
+          className="hidden sm:block absolute top-[35%] right-[10%] w-[45vw] h-[45vw] rounded-full bg-purple-600/6 blur-[110px]"
         />
 
         <motion.div
-          animate={{
-            x: [0, -50, 50, 0],
-            y: [0, -60, 70, 0],
-            scale: [1, 0.95, 1.05, 1],
-          }}
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  x: [0, -50, 50, 0],
+                  y: [0, -60, 70, 0],
+                  scale: [1, 0.95, 1.05, 1],
+                }
+          }
           transition={{
             duration: 18,
             repeat: Infinity,
             ease: "easeInOut"
           }}
-          style={{ willChange: "transform" }}
-          className="absolute bottom-[25%] left-[5%] w-[40vw] h-[40vw] rounded-full bg-emerald-500/6 blur-[100px]"
+          className="hidden sm:block absolute bottom-[25%] left-[5%] w-[40vw] h-[40vw] rounded-full bg-emerald-500/6 blur-[100px]"
         />
 
         {/* Global technical alignment grid */}
@@ -271,7 +318,7 @@ export default function App() {
         */}
         <title>
           {currentPage === "food-work"
-            ? "Food Work Gastronomy Photography & Video Showcase | Alt DOT Creative"
+            ? "Design Showcase | Alt DOT Creative"
             : "Alt DOT Creative | Creative & Video Production Agency in Dhaka"}
         </title>
         <meta
@@ -322,22 +369,18 @@ export default function App() {
                 onLearnMore={handleNavigation}
                 onNavigateToService={handleNavigateToServiceCard}
               />
-              <div className="optimize-gpu">
-                <Services
-                  onSelectService={handleSelectService}
-                  highlightedServiceId={highlightedServiceId}
-                />
-              </div>
-              <div className="optimize-gpu">
-                <Projects 
-                  onNavigateToContact={() => handleNavigation("contact")} 
-                  onOpenFoodWork={() => navigateToPage('food-work')}
-                />
-              </div>
-              <div className="optimize-gpu"><Clients /></div>
-              <div className="optimize-gpu"><Values /></div>
-              <div className="optimize-gpu"><Leaders /></div>
-              <div className="optimize-gpu"><Faq /></div>
+              <Services
+                onSelectService={handleSelectService}
+                highlightedServiceId={highlightedServiceId}
+              />
+              <Projects 
+                onNavigateToContact={() => handleNavigation("contact")} 
+                onOpenFoodWork={() => navigateToPage('food-work')}
+              />
+              <Clients />
+              <Values />
+              <Leaders />
+              <Faq />
             </main>
       
             {/* Footer and Inquiry capture area */}
@@ -347,11 +390,14 @@ export default function App() {
       </div>
 
       {/* Floating WhatsApp Widget */}
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+      <div ref={whatsAppRef} className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
         {/* Support Team Popup */}
         <AnimatePresence>
           {isWhatsAppOpen && (
             <motion.div
+              id="whatsapp-support-popup"
+              role="dialog"
+              aria-label="WhatsApp Support"
               initial={{ opacity: 0, scale: 0.85, y: 30, x: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0, x: 0 }}
               exit={{ opacity: 0, scale: 0.85, y: 30, x: 20 }}
@@ -360,11 +406,12 @@ export default function App() {
             >
               {/* Close Button */}
               <button 
+                type="button"
                 onClick={() => setIsWhatsAppOpen(false)}
-                className="absolute top-4 right-4 text-gray-450 hover:text-gray-700 dark:hover:text-white transition-colors p-1 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 cursor-pointer"
-                aria-label="Close"
+                className="absolute top-4 right-4 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors p-1 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 cursor-pointer"
+                aria-label="Close WhatsApp support popup"
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -418,19 +465,24 @@ export default function App() {
         {/* Circular Floating WhatsApp Trigger Button */}
         <motion.button
           id="floating-whatsapp-trigger"
+          type="button"
           onClick={() => setIsWhatsAppOpen(!isWhatsAppOpen)}
+          aria-label="Chat with Support Team on WhatsApp"
+          aria-expanded={isWhatsAppOpen}
+          aria-controls="whatsapp-support-popup"
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 1.2, duration: 0.5, type: "spring", stiffness: 260, damping: 20 }}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
-          className="w-14 h-14 bg-[#25D366] hover:bg-[#20ba5a] rounded-full flex items-center justify-center shadow-[0_5px_20px_rgba(37,211,102,0.4)] cursor-pointer transition-colors duration-200 focus:outline-none"
+          className="w-14 h-14 bg-[#25D366] hover:bg-[#20ba5a] rounded-full flex items-center justify-center shadow-[0_5px_20px_rgba(37,211,102,0.4)] cursor-pointer transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           title="Chat with Support Team"
         >
           <svg 
             className="w-7 h-7 fill-current text-white transition-transform duration-300" 
             viewBox="0 0 24 24" 
             xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
           >
             <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.455 5.703 1.456h.004c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
           </svg>

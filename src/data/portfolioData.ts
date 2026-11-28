@@ -3,35 +3,35 @@ import { SpecialistTrackRecord, Project } from "../types";
 export const SPECIALIST_TRACK_RECORD: SpecialistTrackRecord[] = [
   {
     id: "bkash-fintech-storytelling",
-    title: "bKash & Fintech Storytelling",
-    badge: "Team Specialist Experience",
-    focus: "Commercial Post-Production, Motion Graphics & Cultural Narrative",
+    title: "bKash & Fintech",
+    badge: "Motion & Post-Production",
+    focus: "Motion & Post-Production",
     summary:
-      "Our creative specialists have individually contributed to widely popular digital video narratives and high-retention social cuts for bKash—mastering relatable Bangladeshi storytelling, crisp Bengali motion typography, color grading, and platform-native video pacing that Alt DOT Creative now brings to emerging and established brands.",
+      "High-retention digital films, Bengali motion typography, and culturally sharp social storytelling.",
   },
   {
     id: "honda-bangladesh-rapid-activations",
-    title: "Honda Bangladesh & Rapid Activations",
-    badge: "Team Specialist Experience",
-    focus: "On-Ground Activation Execution & Dynamic Event Cinematography",
+    title: "Honda Bangladesh",
+    badge: "Activations & Event Film",
+    focus: "Activations & Event Film",
     summary:
-      "Members of our core production and planning team have individually executed high-energy rider engagement activations and fast-turnaround event films for Honda Bangladesh—proving our team's ability to translate bold concepts into safe, crowd-pulling ground experiences and cinematic recaps under tight deadlines.",
+      "High-energy rider activations and fast-turnaround event films built for live crowds.",
   },
   {
     id: "popular-government-initiatives",
-    title: "Popular Government Initiatives",
-    badge: "Team Specialist Experience",
-    focus: "Mass-Audience Public Communication & High-Reach Visual Production",
+    title: "Government Initiatives",
+    badge: "Public Campaigns",
+    focus: "Public Campaigns",
     summary:
-      "Across major Government outreach and public awareness projects, our media professionals and editors have crafted accessible, culturally resonant visual campaigns that reached mass audiences nationwide—combining clarity, broadcast-grade polish, and deep local insight.",
+      "Nationwide public awareness campaigns crafted with clarity and broadcast-grade polish.",
   },
   {
     id: "sheba-platform-asix-bangladesh",
-    title: "Sheba Platform & Asix Bangladesh",
-    badge: "Team Specialist Experience",
-    focus: "Performance Creatives, Brand Visuals & Commercial Production",
+    title: "Sheba & Asix Bangladesh",
+    badge: "Brand & Performance Video",
+    focus: "Brand & Performance Video",
     summary:
-      "Through individual specialist work across service-tech leader Sheba Platform and Asix Bangladesh, our minds have shaped conversion-focused promotional videos, lifestyle visuals, and social campaign assets designed to build immediate consumer trust and commercial momentum.",
+      "Conversion-focused commercials, lifestyle visuals, and performance campaign assets.",
   },
 ];
 

@@ -1,5 +1,5 @@
 import { MessageSquare, Briefcase } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import CreativeBurst from "./CreativeBurst";
 
 interface HeroProps {
@@ -11,16 +11,18 @@ export default function Hero({
   onLearnMore,
   onNavigateToService,
 }: HeroProps) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <section
       id="home"
-      className="relative min-h-screen bg-[#050505] flex flex-col justify-center overflow-hidden pt-24 transition-colors duration-400"
+      className="relative min-h-screen bg-[#050505] flex flex-col justify-center overflow-hidden pt-24 transition-colors duration-300"
     >
       {/* Background atmosphere & kinetic typography */}
       <div className="absolute inset-0 z-0 overflow-hidden select-none pointer-events-none">
         {/* Rich dark overlay vignette specific to hero */}
         <div
-          className="absolute inset-0 z-1 bg-[#020202]/30"
+          className="absolute inset-0 z-[1] bg-[#020202]/30"
           style={{
             backgroundImage:
               "radial-gradient(circle at 50% 50%, rgba(3, 3, 3, 0.2) 20%, rgba(2, 2, 3, 0.9) 100%)",
@@ -42,11 +44,15 @@ export default function Hero({
 
         {/* Dynamic slow-morphing organic glow orbs */}
         <motion.div
-          animate={{
-            x: [0, 60, -40, 0],
-            y: [0, -70, 50, 0],
-            scale: [1, 1.15, 0.9, 1],
-          }}
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  x: [0, 60, -40, 0],
+                  y: [0, -70, 50, 0],
+                  scale: [1, 1.15, 0.9, 1],
+                }
+          }
           transition={{
             duration: 18,
             repeat: Infinity,
@@ -57,11 +63,15 @@ export default function Hero({
         />
 
         <motion.div
-          animate={{
-            x: [0, -80, 50, 0],
-            y: [0, 60, -50, 0],
-            scale: [1, 0.9, 1.1, 1],
-          }}
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  x: [0, -80, 50, 0],
+                  y: [0, 60, -50, 0],
+                  scale: [1, 0.9, 1.1, 1],
+                }
+          }
           transition={{
             duration: 22,
             repeat: Infinity,
@@ -72,30 +82,34 @@ export default function Hero({
         />
 
         <motion.div
-          animate={{
-            x: [0, 40, -60, 0],
-            y: [0, 50, -30, 0],
-            scale: [1, 1.05, 0.95, 1],
-          }}
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  x: [0, 40, -60, 0],
+                  y: [0, 50, -30, 0],
+                  scale: [1, 1.05, 0.95, 1],
+                }
+          }
           transition={{
             duration: 15,
             repeat: Infinity,
             ease: "easeInOut",
           }}
           aria-hidden="true"
-          className="absolute top-1/2 left-10 w-[300px] h-[300px] rounded-full bg-amber-500/6 dark:bg-amber-500/3 blur-[100px] pointer-events-none"
+          className="hidden sm:block absolute top-1/2 left-10 w-[300px] h-[300px] rounded-full bg-amber-500/6 dark:bg-amber-500/3 blur-[100px] pointer-events-none"
         />
 
         {/* Kinetic Typography Marquees: Only first primary group exposed; all cloned/looping tracks aria-hidden */}
-        <div className="absolute inset-0 flex flex-col justify-around py-16 opacity-30 dark:opacity-30 z-0">
+        <div className="absolute inset-0 flex flex-col justify-around py-16 opacity-30 z-0">
           {/* Track 1: Moving Left */}
           <div className="overflow-hidden flex w-full">
             <motion.div
               className="flex whitespace-nowrap gap-12"
-              animate={{ x: [0, "-50%"] }}
+              animate={prefersReducedMotion ? undefined : { x: [0, "-50%"] }}
               transition={{ ease: "linear", duration: 32, repeat: Infinity }}
             >
-              <div className="flex gap-12 pr-12 font-display font-black text-[12vw] tracking-widest text-black/5 dark:text-white/5 uppercase select-none">
+              <div className="flex gap-12 pr-12 font-display font-black text-[12vw] tracking-widest text-white/5 uppercase select-none">
                 <span>Innovation</span>
                 <span className="text-brand-primary/20" aria-hidden="true">•</span>
                 <span>Marketing</span>
@@ -105,7 +119,7 @@ export default function Hero({
               </div>
               <div
                 aria-hidden="true"
-                className="flex gap-12 pr-12 font-display font-black text-[12vw] tracking-widest text-black/5 dark:text-white/5 uppercase select-none"
+                className="flex gap-12 pr-12 font-display font-black text-[12vw] tracking-widest text-white/5 uppercase select-none"
               >
                 <span>Innovation</span>
                 <span className="text-brand-primary/20">•</span>
@@ -121,10 +135,10 @@ export default function Hero({
           <div className="overflow-hidden flex w-full" aria-hidden="true">
             <motion.div
               className="flex whitespace-nowrap gap-12"
-              animate={{ x: ["-50%", "0%"] }}
+              animate={prefersReducedMotion ? undefined : { x: ["-50%", "0%"] }}
               transition={{ ease: "linear", duration: 38, repeat: Infinity }}
             >
-              <div className="flex gap-12 pr-12 font-display font-black text-[12vw] tracking-widest text-black/5 dark:text-white/5 uppercase select-none">
+              <div className="flex gap-12 pr-12 font-display font-black text-[12vw] tracking-widest text-white/5 uppercase select-none">
                 <span>Marketing</span>
                 <span className="text-brand-primary/20">•</span>
                 <span>Communication</span>
@@ -132,7 +146,7 @@ export default function Hero({
                 <span>Innovation</span>
                 <span className="text-brand-primary/20">•</span>
               </div>
-              <div className="flex gap-12 pr-12 font-display font-black text-[12vw] tracking-widest text-black/5 dark:text-white/5 uppercase select-none">
+              <div className="flex gap-12 pr-12 font-display font-black text-[12vw] tracking-widest text-white/5 uppercase select-none">
                 <span>Marketing</span>
                 <span className="text-brand-primary/20">•</span>
                 <span>Communication</span>
@@ -147,10 +161,10 @@ export default function Hero({
           <div className="overflow-hidden flex w-full" aria-hidden="true">
             <motion.div
               className="flex whitespace-nowrap gap-12"
-              animate={{ x: [0, "-50%"] }}
+              animate={prefersReducedMotion ? undefined : { x: [0, "-50%"] }}
               transition={{ ease: "linear", duration: 28, repeat: Infinity }}
             >
-              <div className="flex gap-12 pr-12 font-display font-black text-[12vw] tracking-widest text-black/5 dark:text-white/5 uppercase select-none">
+              <div className="flex gap-12 pr-12 font-display font-black text-[12vw] tracking-widest text-white/5 uppercase select-none">
                 <span>Communication</span>
                 <span className="text-brand-primary/20">•</span>
                 <span>Innovation</span>
@@ -218,16 +232,18 @@ export default function Hero({
               <div className="hero-fade-slide-delay-2 flex flex-col sm:flex-row items-stretch sm:items-center space-y-4 sm:space-y-0 sm:space-x-4 pt-2">
                 <button
                   id="hero-cta-projects"
+                  type="button"
                   onClick={() => onLearnMore("projects")}
-                  className="btn-liquid-glass-primary group flex items-center justify-center space-x-3 transition-all duration-200 rounded-full cursor-pointer px-8 py-4 shadow-md hover:shadow-lg hover:scale-[1.03] active:scale-[0.97] whitespace-nowrap shrink-0"
+                  className="btn-liquid-glass-primary group flex items-center justify-center space-x-3 text-sm font-semibold transition-all duration-200 rounded-full cursor-pointer px-8 py-4 shadow-md hover:shadow-lg hover:scale-[1.03] active:scale-[0.97] whitespace-nowrap shrink-0"
                 >
                   <Briefcase size={16} aria-hidden="true" />
                   <span>Explore Case Studies</span>
                 </button>
                 <button
                   id="hero-cta-contact"
+                  type="button"
                   onClick={() => onLearnMore("contact")}
-                  className="btn-liquid-glass group flex items-center justify-center space-x-3 text-black dark:text-white text-sm font-semibold px-8 py-4 transition-all duration-200 rounded-full cursor-pointer shadow-sm hover:shadow-md hover:scale-[1.03] active:scale-[0.97] whitespace-nowrap shrink-0"
+                  className="btn-liquid-glass group flex items-center justify-center space-x-3 text-white text-sm font-semibold px-8 py-4 transition-all duration-200 rounded-full cursor-pointer shadow-sm hover:shadow-md hover:scale-[1.03] active:scale-[0.97] whitespace-nowrap shrink-0"
                 >
                   <MessageSquare size={16} aria-hidden="true" />
                   <span>Start a Partnership</span>
