@@ -9,6 +9,7 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { SPECIALIST_TRACK_RECORD, PROJECTS_DATA } from "../data/portfolioData";
 import DesignGallery from "./DesignGallery";
+import { SITE_ROUTES, isModifiedClick } from "../routes";
 
 interface ProjectsProps {
   onNavigateToContact?: () => void;
@@ -26,6 +27,7 @@ export default function Projects({
   const [activeVideoIds, setActiveVideoIds] = useState<Record<string, boolean>>(
     {}
   );
+  const [failedThumbs, setFailedThumbs] = useState<Record<string, boolean>>({});
 
   const filteredProjects =
     selectedCategory === "All"
@@ -138,14 +140,18 @@ export default function Projects({
 
                 {onNavigateToContact && (
                   <div className="mt-5 pt-4 border-t border-gray-100 dark:border-white/10 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={onNavigateToContact}
+                    <a
+                      href={SITE_ROUTES.contact.path}
+                      onClick={(e) => {
+                        if (isModifiedClick(e)) return;
+                        e.preventDefault();
+                        onNavigateToContact();
+                      }}
                       className="inline-flex items-center space-x-1.5 text-xs font-bold text-black dark:text-white hover:text-[#e83e27] transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span>Start a Brief</span>
                       <ArrowUpRight size={14} aria-hidden="true" />
-                    </button>
+                    </a>
                   </div>
                 )}
               </article>
@@ -188,7 +194,15 @@ export default function Projects({
                   {/* Image / Video Wrapper */}
                   <div className="relative aspect-video w-full bg-black overflow-hidden">
                     {project.videoType === "facebook" && project.facebookUrl ? (
-                      <div className="w-full h-full absolute inset-0 z-0 overflow-hidden bg-black flex items-center justify-center">
+                      <div className="w-full h-full absolute inset-0 z-0 overflow-hidden bg-[#0A0B0E] flex items-center justify-center">
+                        <div className="text-center px-6 space-y-1 pointer-events-none select-none">
+                          <span className="font-mono text-[10px] uppercase tracking-widest text-[#e83e27] block">
+                            Facebook Reel
+                          </span>
+                          <p className="font-display text-sm font-bold text-white/75">
+                            {project.title}
+                          </p>
+                        </div>
                         <iframe
                           src={`https://www.facebook.com/plugins/video.php?height=476&href=${encodeURIComponent(
                             project.facebookUrl
@@ -236,19 +250,33 @@ export default function Projects({
                         </div>
                       ) : (
                         <div className="w-full h-full relative">
-                          <img
-                            src={project.thumbnailUrl || project.imageUrl}
-                            alt={`${project.title} video preview`}
-                            loading="lazy"
-                            referrerPolicy="no-referrer"
-                            onError={(e) => {
-                              const img = e.currentTarget;
-                              if (img.src !== project.imageUrl) {
-                                img.src = project.imageUrl;
-                              }
-                            }}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
+                          {failedThumbs[project.id] ? (
+                            <div className="w-full h-full bg-gradient-to-br from-[#14161B] via-[#0B0C0F] to-[#1A1010] flex items-center justify-center p-6 text-center">
+                              <span className="font-display font-bold text-sm text-white/60">
+                                {project.title}
+                              </span>
+                            </div>
+                          ) : (
+                            <img
+                              src={project.thumbnailUrl || project.imageUrl}
+                              alt={`${project.title} video preview`}
+                              loading="lazy"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              onError={(e) => {
+                                const img = e.currentTarget;
+                                if (project.imageUrl && img.src !== project.imageUrl) {
+                                  img.src = project.imageUrl;
+                                } else {
+                                  setFailedThumbs((prev) => ({
+                                    ...prev,
+                                    [project.id]: true,
+                                  }));
+                                }
+                              }}
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          )}
                           {/* Contrast Scrim */}
                           <div
                             className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/25"

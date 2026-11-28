@@ -12,6 +12,7 @@ import {
   TOP_PICK_ITEMS,
   FoodWorkItem,
 } from "../data/foodWorkData";
+import { SITE_ROUTES, isModifiedClick } from "../routes";
 
 interface DesignGalleryProps {
   onOpenFoodWork?: () => void;
@@ -29,6 +30,7 @@ export default function DesignGallery({ onOpenFoodWork }: DesignGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHoverPaused, setIsHoverPaused] = useState(false);
   const [lightboxItem, setLightboxItem] = useState<FoodWorkItem | null>(null);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [viewportWidth, setViewportWidth] = useState<number>(
     typeof window !== "undefined" ? window.innerWidth : 1280
   );
@@ -65,10 +67,10 @@ export default function DesignGallery({ onOpenFoodWork }: DesignGalleryProps) {
   // Smooth 2-second one-by-one automatic progression
   useEffect(() => {
     if (!isRunning) return;
-    const timer = window.setInterval(() => {
+    const timer = window.setTimeout(() => {
       setActiveIndex((prev) => (prev + 1) % totalSlides);
     }, AUTO_SLIDE_MS);
-    return () => window.clearInterval(timer);
+    return () => window.clearTimeout(timer);
   }, [isRunning, activeIndex, totalSlides]);
 
   // Lightbox keyboard controls & body scroll lock
@@ -190,12 +192,15 @@ export default function DesignGallery({ onOpenFoodWork }: DesignGalleryProps) {
 
   const handleImageError = (
     e: React.SyntheticEvent<HTMLImageElement>,
+    itemId: string,
     driveId: string
   ) => {
     const img = e.currentTarget;
     const fallbackUrl = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`;
     if (img.src !== fallbackUrl) {
       img.src = fallbackUrl;
+    } else {
+      setFailedImages((prev) => (prev[itemId] ? prev : { ...prev, [itemId]: true }));
     }
   };
 
@@ -283,6 +288,9 @@ export default function DesignGallery({ onOpenFoodWork }: DesignGalleryProps) {
               <motion.article
                 key={item.id}
                 aria-hidden={!isActive}
+                role={isActive ? "button" : undefined}
+                tabIndex={isActive ? 0 : -1}
+                aria-label={isActive ? `Inspect ${item.title}` : undefined}
                 initial={{
                   x: cardTransform.x,
                   scale: cardTransform.scale,
@@ -307,6 +315,12 @@ export default function DesignGallery({ onOpenFoodWork }: DesignGalleryProps) {
                         mass: 0.85,
                       }
                 }
+                onKeyDown={(e) => {
+                  if (isActive && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault();
+                    setLightboxItem(item);
+                  }
+                }}
                 onClick={() => {
                   if (didSwipe.current) {
                     didSwipe.current = false;
@@ -322,26 +336,38 @@ export default function DesignGallery({ onOpenFoodWork }: DesignGalleryProps) {
                   transformStyle: "preserve-3d",
                   pointerEvents: isInteractive ? "auto" : "none",
                 }}
-                className={`group absolute w-[268px] sm:w-[332px] md:w-[376px] aspect-[4/5] rounded-xl overflow-hidden bg-[#0E0F12] border transition-colors duration-300 ${
+                className={`group absolute w-[268px] sm:w-[332px] md:w-[376px] aspect-[4/5] rounded-xl overflow-hidden bg-[#0E0F12] border transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e83e27] ${
                   isActive
                     ? "border-[#e83e27]/70 shadow-[0_28px_70px_-12px_rgba(0,0,0,0.9),0_0_48px_-14px_rgba(232,62,39,0.45)] cursor-zoom-in"
                     : "border-white/10 hover:border-white/30 shadow-[0_18px_40px_rgba(0,0,0,0.7)] cursor-pointer"
                 }`}
               >
                 {/* Photograph Layer */}
-                <img
-                  src={item.imageUrl}
-                  alt={`${item.title} — ${item.category} studio still by Alt DOT Creative`}
-                  loading="eager"
-                  draggable={false}
-                  referrerPolicy="no-referrer"
-                  onError={(e) => handleImageError(e, item.driveId)}
-                  className={`w-full h-full object-cover transition-transform duration-500 ease-out ${
-                    isActive
-                      ? "group-hover:scale-[1.04]"
-                      : "grayscale-[16%] group-hover:grayscale-0"
-                  }`}
-                />
+                {failedImages[item.id] ? (
+                  <div className="w-full h-full bg-gradient-to-br from-[#16181E] via-[#0D0E12] to-[#1A1010] flex flex-col items-center justify-center p-6 text-center">
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-[#e83e27] mb-2">
+                      {item.category}
+                    </span>
+                    <span className="font-display font-bold text-base text-white/80">
+                      {item.title}
+                    </span>
+                  </div>
+                ) : (
+                  <img
+                    src={item.imageUrl}
+                    alt={`${item.title} — ${item.category} studio still by Alt DOT Creative`}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    referrerPolicy="no-referrer"
+                    onError={(e) => handleImageError(e, item.id, item.driveId)}
+                    className={`w-full h-full object-cover transition-transform duration-500 ease-out ${
+                      isActive
+                        ? "group-hover:scale-[1.04]"
+                        : "grayscale-[16%] group-hover:grayscale-0"
+                    }`}
+                  />
+                )}
 
                 {/* Top Subtle Index & Inspect Cue */}
                 <div className="absolute top-3.5 left-4 right-4 z-10 flex items-center justify-between pointer-events-none">
@@ -413,10 +439,14 @@ export default function DesignGallery({ onOpenFoodWork }: DesignGalleryProps) {
       {/* Single Clean See More Designs CTA */}
       {onOpenFoodWork && (
         <div className="mt-8 flex justify-center">
-          <button
-            type="button"
+          <a
             id="see-more-designs-cta"
-            onClick={onOpenFoodWork}
+            href={SITE_ROUTES["food-work"].path}
+            onClick={(e) => {
+              if (isModifiedClick(e)) return;
+              e.preventDefault();
+              onOpenFoodWork();
+            }}
             className="w-full sm:w-auto inline-flex items-center justify-center space-x-2.5 px-8 py-3.5 bg-[#e83e27] hover:bg-[#c92f1b] text-white text-xs font-bold tracking-widest uppercase transition-all duration-200 shadow-[0_10px_28px_-8px_rgba(232,62,39,0.55)] hover:shadow-[0_14px_32px_-6px_rgba(232,62,39,0.7)] active:scale-[0.98] cursor-pointer whitespace-nowrap"
           >
             <span>See More Designs</span>
@@ -424,7 +454,7 @@ export default function DesignGallery({ onOpenFoodWork }: DesignGalleryProps) {
               ({totalArchiveCount})
             </span>
             <ArrowUpRight size={15} aria-hidden="true" />
-          </button>
+          </a>
         </div>
       )}
 
@@ -462,13 +492,26 @@ export default function DesignGallery({ onOpenFoodWork }: DesignGalleryProps) {
 
               {/* High-Res Visual Frame */}
               <div className="md:col-span-7 relative bg-black flex items-center justify-center max-h-[52vh] md:max-h-[86vh] overflow-hidden">
-                <img
-                  src={lightboxItem.imageUrl}
-                  alt={lightboxItem.title}
-                  referrerPolicy="no-referrer"
-                  onError={(e) => handleImageError(e, lightboxItem.driveId)}
-                  className="w-full h-full object-contain"
-                />
+                {failedImages[lightboxItem.id] ? (
+                  <div className="w-full h-72 md:h-full bg-[#121318] flex flex-col items-center justify-center p-8 text-center">
+                    <span className="font-mono text-xs uppercase tracking-widest text-[#e83e27] mb-2">
+                      {lightboxItem.category}
+                    </span>
+                    <span className="font-display font-bold text-lg text-white">
+                      {lightboxItem.title}
+                    </span>
+                  </div>
+                ) : (
+                  <img
+                    src={lightboxItem.imageUrl}
+                    alt={lightboxItem.title}
+                    referrerPolicy="no-referrer"
+                    onError={(e) =>
+                      handleImageError(e, lightboxItem.id, lightboxItem.driveId)
+                    }
+                    className="w-full h-full object-contain"
+                  />
+                )}
 
                 {/* Lightbox Prev / Next */}
                 <button
@@ -536,9 +579,11 @@ export default function DesignGallery({ onOpenFoodWork }: DesignGalleryProps) {
                 {/* Lightbox CTAs */}
                 <div className="mt-8 pt-6 border-t border-white/10 flex flex-col gap-3">
                   {onOpenFoodWork && (
-                    <button
-                      type="button"
-                      onClick={() => {
+                    <a
+                      href={SITE_ROUTES["food-work"].path}
+                      onClick={(e) => {
+                        if (isModifiedClick(e)) return;
+                        e.preventDefault();
                         setLightboxItem(null);
                         onOpenFoodWork();
                       }}
@@ -546,7 +591,7 @@ export default function DesignGallery({ onOpenFoodWork }: DesignGalleryProps) {
                     >
                       <span>See All {totalArchiveCount} Designs</span>
                       <ArrowUpRight size={14} aria-hidden="true" />
-                    </button>
+                    </a>
                   )}
 
                   <a

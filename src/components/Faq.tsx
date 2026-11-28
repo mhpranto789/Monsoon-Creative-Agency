@@ -2,10 +2,15 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { ChevronDown, ArrowUpRight } from "lucide-react";
 import { BUYER_FAQ_DATA, BuyerFaqItem } from "../data/faqData";
+import { SITE_ROUTES, isModifiedClick } from "../routes";
 
 type FaqFilter = "All" | BuyerFaqItem["category"];
 
-export default function Faq() {
+interface FaqProps {
+  onNavigateToContact?: () => void;
+}
+
+export default function Faq({ onNavigateToContact }: FaqProps) {
   const [openId, setOpenId] = useState<string | null>(BUYER_FAQ_DATA[0].id);
   const [activeTab, setActiveTab] = useState<FaqFilter>("All");
 
@@ -218,18 +223,24 @@ export default function Faq() {
                   Niketon, Gulshan-1, Dhaka
                 </p>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    const contactSec = document.getElementById("contact");
-                    if (contactSec)
-                      contactSec.scrollIntoView({ behavior: "smooth" });
+                <a
+                  href={SITE_ROUTES.contact.path}
+                  onClick={(e) => {
+                    if (isModifiedClick(e)) return;
+                    e.preventDefault();
+                    if (onNavigateToContact) {
+                      onNavigateToContact();
+                    } else {
+                      const contactSec = document.getElementById("contact");
+                      if (contactSec)
+                        contactSec.scrollIntoView({ behavior: "smooth" });
+                    }
                   }}
                   className="btn-liquid-glass-primary w-full flex items-center justify-between px-6 py-3.5 font-sans font-bold text-xs tracking-wide transition-all duration-200 rounded-full hover:scale-[1.03] active:scale-[0.97] shadow-md hover:shadow-lg cursor-pointer"
                 >
                   <span>Submit Campaign Brief</span>
                   <ArrowUpRight size={14} aria-hidden="true" />
-                </button>
+                </a>
               </div>
             </div>
           </div>

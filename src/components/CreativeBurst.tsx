@@ -1,4 +1,4 @@
-import type { CSSProperties, KeyboardEvent } from "react";
+import { useState, type CSSProperties, type KeyboardEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { SERVICES_DATA } from "./Services";
 
@@ -72,6 +72,7 @@ export default function CreativeBurst({
   onSelectServiceCard,
 }: CreativeBurstProps) {
   const prefersReducedMotion = useReducedMotion();
+  const [brainImgFailed, setBrainImgFailed] = useState(false);
 
   const handleBrainKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -178,34 +179,48 @@ export default function CreativeBurst({
           transition={{ type: "spring", stiffness: 320, damping: 18 }}
           onClick={() => onSelectServiceCard?.(SERVICES_DATA[0].id)}
         >
-          <motion.img
-            src="https://lh3.googleusercontent.com/d/1Mrc0IVEDVeYsh7w8THAYnKE4nBiD5QlF"
-            alt="Alt DOT Creative Brain Illustration launching our 6 core services"
-            referrerPolicy="no-referrer"
-            onError={(e) => {
-              const img = e.currentTarget;
-              const fallback =
-                "https://drive.google.com/thumbnail?id=1Mrc0IVEDVeYsh7w8THAYnKE4nBiD5QlF&sz=w1000";
-              if (img.src !== fallback) {
-                img.src = fallback;
+          {brainImgFailed ? (
+            <div className="w-full h-full rounded-full bg-[radial-gradient(circle_at_50%_45%,rgba(232,62,39,0.28),rgba(14,15,18,0.85)_68%)] border border-white/10 flex flex-col items-center justify-center text-center p-8">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-[#e83e27] font-bold">
+                Alt DOT Studio
+              </span>
+              <span className="font-display text-2xl font-black text-white mt-2">
+                6 Core Pillars
+              </span>
+            </div>
+          ) : (
+            <motion.img
+              src="https://lh3.googleusercontent.com/d/1Mrc0IVEDVeYsh7w8THAYnKE4nBiD5QlF"
+              alt="Alt DOT Creative Brain Illustration launching our 6 core services"
+              fetchPriority="high"
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                const img = e.currentTarget;
+                const fallback =
+                  "https://drive.google.com/thumbnail?id=1Mrc0IVEDVeYsh7w8THAYnKE4nBiD5QlF&sz=w1000";
+                if (img.src !== fallback) {
+                  img.src = fallback;
+                } else {
+                  setBrainImgFailed(true);
+                }
+              }}
+              animate={
+                prefersReducedMotion
+                  ? undefined
+                  : {
+                      y: [0, -14, 0],
+                      rotate: [-5, 5, -5],
+                    }
               }
-            }}
-            animate={
-              prefersReducedMotion
-                ? undefined
-                : {
-                    y: [0, -14, 0],
-                    rotate: [-5, 5, -5],
-                  }
-            }
-            transition={{
-              duration: 8,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            style={{ willChange: prefersReducedMotion ? "auto" : "transform" }}
-            className="w-full h-full object-contain transition-all duration-500 filter drop-shadow-[0_12px_40px_rgba(255,43,94,0.35)] hover:drop-shadow-[0_20px_60px_rgba(255,43,94,0.68)] hover:brightness-110"
-          />
+              transition={{
+                duration: 8,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              style={{ willChange: prefersReducedMotion ? "auto" : "transform" }}
+              className="w-full h-full object-contain transition-all duration-500 filter drop-shadow-[0_12px_40px_rgba(255,43,94,0.35)] hover:drop-shadow-[0_20px_60px_rgba(255,43,94,0.68)] hover:brightness-110"
+            />
+          )}
         </motion.div>
       </div>
     </div>

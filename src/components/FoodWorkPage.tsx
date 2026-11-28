@@ -17,6 +17,7 @@ import {
   FoodCategory,
   FoodWorkItem,
 } from "../data/foodWorkData";
+import { SITE_ROUTES, isModifiedClick } from "../routes";
 
 interface FoodWorkPageProps {
   onBackToHome: () => void;
@@ -29,12 +30,16 @@ const DRIVE_FOLDER_URL =
   "https://drive.google.com/drive/folders/1mIUGlHTDSlhroYU0op3ZO0k4EnzauEDt?usp=sharing";
 const INITIAL_BATCH = 24;
 
-export default function FoodWorkPage({ onBackToHome }: FoodWorkPageProps) {
+export default function FoodWorkPage({
+  onBackToHome,
+  onNavigateToContact,
+}: FoodWorkPageProps) {
   const [collectionTab, setCollectionTab] = useState<CollectionTab>("All");
   const [selectedCategory, setSelectedCategory] = useState<FoodCategory>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeItem, setActiveItem] = useState<FoodWorkItem | null>(null);
   const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   const totalCount = FOOD_WORK_ITEMS.length;
   const topPicksCount = TOP_PICK_ITEMS.length;
@@ -144,6 +149,7 @@ export default function FoodWorkPage({ onBackToHome }: FoodWorkPageProps) {
 
   const handleImageError = (
     e: React.SyntheticEvent<HTMLImageElement>,
+    itemId: string,
     driveId: string,
     size = "w900"
   ) => {
@@ -151,6 +157,8 @@ export default function FoodWorkPage({ onBackToHome }: FoodWorkPageProps) {
     const fallbackUrl = `https://drive.google.com/thumbnail?id=${driveId}&sz=${size}`;
     if (img.src !== fallbackUrl) {
       img.src = fallbackUrl;
+    } else {
+      setFailedImages((prev) => (prev[itemId] ? prev : { ...prev, [itemId]: true }));
     }
   };
 
@@ -167,15 +175,19 @@ export default function FoodWorkPage({ onBackToHome }: FoodWorkPageProps) {
       {/* Minimalist 3-Zone Header */}
       <header className="sticky top-0 z-40 bg-[#050505]/90 backdrop-blur-xl border-b border-white/10 py-4 px-6 md:px-12">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-6">
-          <button
-            type="button"
-            onClick={onBackToHome}
+          <a
+            href={SITE_ROUTES.home.path}
+            onClick={(e) => {
+              if (isModifiedClick(e)) return;
+              e.preventDefault();
+              onBackToHome();
+            }}
             className="inline-flex items-center space-x-2 text-xs font-mono uppercase tracking-wider text-gray-300 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
             aria-label="Back to home"
           >
             <ArrowLeft size={14} className="text-[#e83e27]" aria-hidden="true" />
             <span>Back</span>
-          </button>
+          </a>
 
           <span className="font-display font-black text-sm tracking-tight text-white whitespace-nowrap shrink-0">
             Alt <span className="text-[#e83e27]">DOT</span> Creative
@@ -259,6 +271,7 @@ export default function FoodWorkPage({ onBackToHome }: FoodWorkPageProps) {
               />
               <input
                 type="text"
+                aria-label="Search designs"
                 placeholder="Search..."
                 value={searchQuery}
                 onChange={(e) => {
@@ -338,6 +351,9 @@ export default function FoodWorkPage({ onBackToHome }: FoodWorkPageProps) {
               <motion.figure
                 key={item.id}
                 id={`food-page-card-${item.id}`}
+                role="button"
+                tabIndex={0}
+                aria-label={`Inspect ${item.title}`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{
@@ -345,7 +361,13 @@ export default function FoodWorkPage({ onBackToHome }: FoodWorkPageProps) {
                   delay: Math.min((idx % 12) * 0.02, 0.18),
                 }}
                 onClick={() => setActiveItem(item)}
-                className="group relative break-inside-avoid rounded-lg overflow-hidden bg-[#0E0F12] border border-white/[0.07] hover:border-white/25 transition-colors duration-300 cursor-zoom-in"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setActiveItem(item);
+                  }
+                }}
+                className="group relative break-inside-avoid rounded-lg overflow-hidden bg-[#0E0F12] border border-white/[0.07] hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e83e27] transition-colors duration-300 cursor-zoom-in"
               >
                 <div
                   className={`relative w-full ${getMasonryAspectClass(
@@ -353,14 +375,28 @@ export default function FoodWorkPage({ onBackToHome }: FoodWorkPageProps) {
                     idx
                   )} bg-[#0B0C0F] overflow-hidden`}
                 >
-                  <img
-                    src={item.imageUrl}
-                    alt={item.title}
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    onError={(e) => handleImageError(e, item.driveId, "w800")}
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  />
+                  {failedImages[item.id] ? (
+                    <div className="w-full h-full bg-gradient-to-br from-[#16181E] via-[#0D0E12] to-[#1A1010] flex flex-col items-center justify-center p-5 text-center">
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#e83e27] mb-1.5">
+                        {item.category}
+                      </span>
+                      <span className="font-display text-sm font-bold text-white/80">
+                        {item.title}
+                      </span>
+                    </div>
+                  ) : (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) =>
+                        handleImageError(e, item.id, item.driveId, "w800")
+                      }
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    />
+                  )}
 
                   {/* Subtle video play badge only for video asset */}
                   {item.type === "video" && (
@@ -374,7 +410,7 @@ export default function FoodWorkPage({ onBackToHome }: FoodWorkPageProps) {
                   )}
 
                   {/* Whisper-quiet hover caption only — unobstructed photography at rest */}
-                  <figcaption className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+                  <figcaption className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 pointer-events-none">
                     <p className="font-display text-sm font-semibold text-white leading-snug truncate">
                       {item.title}
                     </p>
@@ -419,7 +455,7 @@ export default function FoodWorkPage({ onBackToHome }: FoodWorkPageProps) {
             Ready for your next shoot<span className="text-[#e83e27]">?</span>
           </h2>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <a
               href="https://wa.me/8801310577702?text=Hello%20Alt%20DOT%20Creative%2C%20I%20want%20to%20discuss%20a%20shoot."
               target="_blank"
@@ -429,6 +465,20 @@ export default function FoodWorkPage({ onBackToHome }: FoodWorkPageProps) {
               <span>WhatsApp</span>
               <ArrowUpRight size={14} aria-hidden="true" />
             </a>
+
+            {onNavigateToContact && (
+              <a
+                href={SITE_ROUTES.contact.path}
+                onClick={(e) => {
+                  if (isModifiedClick(e)) return;
+                  e.preventDefault();
+                  onNavigateToContact();
+                }}
+                className="inline-flex items-center space-x-2 px-5 py-3 bg-white/5 hover:bg-white/10 text-white border border-white/15 text-xs font-mono uppercase tracking-wider transition-colors whitespace-nowrap"
+              >
+                <span>Contact Us</span>
+              </a>
+            )}
 
             <a
               href="tel:+8801310577702"
@@ -444,13 +494,17 @@ export default function FoodWorkPage({ onBackToHome }: FoodWorkPageProps) {
       <footer className="py-8 px-6 md:px-12 border-t border-white/10 text-xs font-mono text-gray-500">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={onBackToHome}
+            <a
+              href={SITE_ROUTES.home.path}
+              onClick={(e) => {
+                if (isModifiedClick(e)) return;
+                e.preventDefault();
+                onBackToHome();
+              }}
               className="text-gray-300 hover:text-white transition-colors cursor-pointer"
             >
               &larr; Home
-            </button>
+            </a>
             <span aria-hidden="true">&middot;</span>
             <a
               href={DRIVE_FOLDER_URL}
@@ -525,13 +579,26 @@ export default function FoodWorkPage({ onBackToHome }: FoodWorkPageProps) {
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-5xl flex flex-col items-center gap-5"
             >
-              <img
-                src={activeItem.imageUrl}
-                alt={activeItem.title}
-                referrerPolicy="no-referrer"
-                onError={(e) => handleImageError(e, activeItem.driveId, "w1200")}
-                className="max-h-[78vh] w-auto max-w-full object-contain rounded-md"
-              />
+              {failedImages[activeItem.id] ? (
+                <div className="w-full max-w-xl aspect-[4/3] rounded-md bg-[#121318] border border-white/10 flex flex-col items-center justify-center p-8 text-center">
+                  <span className="font-mono text-xs uppercase tracking-widest text-[#e83e27] mb-2">
+                    {activeItem.category}
+                  </span>
+                  <span className="font-display font-bold text-lg text-white">
+                    {activeItem.title}
+                  </span>
+                </div>
+              ) : (
+                <img
+                  src={activeItem.imageUrl}
+                  alt={activeItem.title}
+                  referrerPolicy="no-referrer"
+                  onError={(e) =>
+                    handleImageError(e, activeItem.id, activeItem.driveId, "w1200")
+                  }
+                  className="max-h-[78vh] w-auto max-w-full object-contain rounded-md"
+                />
+              )}
 
               <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1 text-xs">
                 <div className="flex items-center gap-2.5 min-w-0">

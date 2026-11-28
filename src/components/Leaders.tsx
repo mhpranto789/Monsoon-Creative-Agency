@@ -5,7 +5,7 @@ import { Leader } from "../types";
 
 const LEADERS_DATA: Leader[] = [
   {
-    id: "tariqul-anam",
+    id: "mahamudul-hasan",
     name: "Mahamudul Hasan",
     role: "CEO & Founder",
     bio: "Over 15 years designing ground-breaking campaigns for premier international brands. Head of creative direction for massive live setups and experiential grand activations.",

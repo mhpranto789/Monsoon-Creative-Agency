@@ -45,6 +45,15 @@
   background: #e83e27;
 }
 
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
 /* Base interactive transitions & Global Typography - Strictly Montserrat Across All Elements */
 *, html, body, input, button, textarea, select, code, pre, kbd {
   font-family: "Montserrat", sans-serif;

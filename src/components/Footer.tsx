@@ -14,14 +14,16 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { ContactInquiry } from "../types";
+import { SITE_ROUTES, isModifiedClick } from "../routes";
 
 interface FooterProps {
   selectedService?: { title: string; timestamp: number } | null;
+  onBackToTop?: () => void;
 }
 
 const STARTER_MESSAGE_PREFIX = "Hello Alt DOT Creative team! We are interested in your ";
 
-export default function Footer({ selectedService }: FooterProps) {
+export default function Footer({ selectedService, onBackToTop }: FooterProps) {
   const [formData, setFormData] = useState<ContactInquiry>({
     name: "",
     email: "",
@@ -92,6 +94,18 @@ export default function Footer({ selectedService }: FooterProps) {
       return;
     }
 
+    const phoneDigits = trimmedPhone.replace(/\D/g, "");
+    if (
+      !/^[+\d\s().-]+$/.test(trimmedPhone) ||
+      phoneDigits.length < 7 ||
+      phoneDigits.length > 15
+    ) {
+      setSubmitError(
+        "Please enter a valid phone number (7–15 digits, e.g. +880 1711 XXX XXX)."
+      );
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitError(null);
     setSubmitSuccess(false);
@@ -153,13 +167,33 @@ export default function Footer({ selectedService }: FooterProps) {
     }
   };
 
+  // Allow Escape key to dismiss success or error overlay
+  useEffect(() => {
+    if (!submitSuccess && !submitError) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSubmitSuccess(false);
+        setSubmitError(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [submitSuccess, submitError]);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
+    if (submitError) setSubmitError(null);
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const handleTopOfBoardClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (isModifiedClick(e)) return;
+    e.preventDefault();
+    if (onBackToTop) {
+      onBackToTop();
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   return (
@@ -554,16 +588,16 @@ export default function Footer({ selectedService }: FooterProps) {
             <a href="mailto:connect@altdotcreative.com" className="hover:text-black dark:hover:text-white transition-colors">connect@altdotcreative.com</a>
           </div>
 
-          <button
+          <a
             id="back-to-top-btn"
-            type="button"
-            onClick={scrollToTop}
+            href={SITE_ROUTES.home.path}
+            onClick={handleTopOfBoardClick}
             className="btn-liquid-glass group flex items-center space-x-2 text-xs font-sans text-gray-400 hover:text-brand-primary dark:hover:text-white transition-all font-bold uppercase tracking-wider cursor-pointer py-2 px-4 rounded-full hover:scale-105 active:scale-95 duration-200 shadow-sm"
             aria-label="Back to top"
           >
             <span>Top of Board</span>
             <ArrowUp size={14} className="transform group-hover:-translate-y-1 transition-transform" aria-hidden="true" />
-          </button>
+          </a>
         </div>
       </div>
     </footer>

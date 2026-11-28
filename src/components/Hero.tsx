@@ -1,6 +1,7 @@
 import { MessageSquare, Briefcase } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import CreativeBurst from "./CreativeBurst";
+import { SITE_ROUTES, isModifiedClick } from "../routes";
 
 interface HeroProps {
   onLearnMore: (sectionId: string) => void;
@@ -42,62 +43,10 @@ export default function Hero({
           aria-hidden="true"
         />
 
-        {/* Dynamic slow-morphing organic glow orbs */}
-        <motion.div
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  x: [0, 60, -40, 0],
-                  y: [0, -70, 50, 0],
-                  scale: [1, 1.15, 0.9, 1],
-                }
-          }
-          transition={{
-            duration: 18,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
+        {/* Subtle static ambient radial highlight (avoids stacking duplicate blurred orbs over global backdrop) */}
+        <div
           aria-hidden="true"
-          className="absolute top-1/4 left-1/4 w-[350px] md:w-[500px] h-[350px] md:h-[500px] rounded-full bg-brand-primary/8 dark:bg-brand-primary/5 blur-[120px] pointer-events-none"
-        />
-
-        <motion.div
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  x: [0, -80, 50, 0],
-                  y: [0, 60, -50, 0],
-                  scale: [1, 0.9, 1.1, 1],
-                }
-          }
-          transition={{
-            duration: 22,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          aria-hidden="true"
-          className="absolute bottom-1/4 right-1/4 w-[400px] md:w-[600px] h-[400px] md:h-[600px] rounded-full bg-blue-500/6 dark:bg-blue-500/3 blur-[140px] pointer-events-none"
-        />
-
-        <motion.div
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  x: [0, 40, -60, 0],
-                  y: [0, 50, -30, 0],
-                  scale: [1, 1.05, 0.95, 1],
-                }
-          }
-          transition={{
-            duration: 15,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          aria-hidden="true"
-          className="hidden sm:block absolute top-1/2 left-10 w-[300px] h-[300px] rounded-full bg-amber-500/6 dark:bg-amber-500/3 blur-[100px] pointer-events-none"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_30%_35%,rgba(232,62,39,0.08),transparent_50%),radial-gradient(circle_at_75%_70%,rgba(59,130,246,0.05),transparent_52%)] pointer-events-none"
         />
 
         {/* Kinetic Typography Marquees: Only first primary group exposed; all cloned/looping tracks aria-hidden */}
@@ -172,7 +121,7 @@ export default function Hero({
                 <span>Marketing</span>
                 <span className="text-brand-primary/20">•</span>
               </div>
-              <div className="flex gap-12 pr-12 font-display font-black text-[12vw] tracking-widest text-black/5 dark:text-white/5 uppercase select-none">
+              <div className="flex gap-12 pr-12 font-display font-black text-[12vw] tracking-widest text-white/5 uppercase select-none">
                 <span>Communication</span>
                 <span className="text-brand-primary/20">•</span>
                 <span>Innovation</span>
@@ -230,24 +179,32 @@ export default function Hero({
 
               {/* Responsive CTAs */}
               <div className="hero-fade-slide-delay-2 flex flex-col sm:flex-row items-stretch sm:items-center space-y-4 sm:space-y-0 sm:space-x-4 pt-2">
-                <button
+                <a
                   id="hero-cta-projects"
-                  type="button"
-                  onClick={() => onLearnMore("projects")}
+                  href={SITE_ROUTES.projects.path}
+                  onClick={(e) => {
+                    if (isModifiedClick(e)) return;
+                    e.preventDefault();
+                    onLearnMore("projects");
+                  }}
                   className="btn-liquid-glass-primary group flex items-center justify-center space-x-3 text-sm font-semibold transition-all duration-200 rounded-full cursor-pointer px-8 py-4 shadow-md hover:shadow-lg hover:scale-[1.03] active:scale-[0.97] whitespace-nowrap shrink-0"
                 >
                   <Briefcase size={16} aria-hidden="true" />
                   <span>Explore Case Studies</span>
-                </button>
-                <button
+                </a>
+                <a
                   id="hero-cta-contact"
-                  type="button"
-                  onClick={() => onLearnMore("contact")}
+                  href={SITE_ROUTES.contact.path}
+                  onClick={(e) => {
+                    if (isModifiedClick(e)) return;
+                    e.preventDefault();
+                    onLearnMore("contact");
+                  }}
                   className="btn-liquid-glass group flex items-center justify-center space-x-3 text-white text-sm font-semibold px-8 py-4 transition-all duration-200 rounded-full cursor-pointer shadow-sm hover:shadow-md hover:scale-[1.03] active:scale-[0.97] whitespace-nowrap shrink-0"
                 >
                   <MessageSquare size={16} aria-hidden="true" />
                   <span>Start a Partnership</span>
-                </button>
+                </a>
               </div>
             </div>
 

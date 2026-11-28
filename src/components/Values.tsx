@@ -1,6 +1,11 @@
 import { Sparkles, Zap, Heart, Flame, Layers, Globe, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { CoreValue } from "../types";
+import { SITE_ROUTES, isModifiedClick } from "../routes";
+
+interface ValuesProps {
+  onNavigateToContact?: () => void;
+}
 
 const VALUES_DATA: (CoreValue & { icon: LucideIcon })[] = [
   {
@@ -47,7 +52,7 @@ const VALUES_DATA: (CoreValue & { icon: LucideIcon })[] = [
   }
 ];
 
-export default function Values() {
+export default function Values({ onNavigateToContact }: ValuesProps) {
   return (
     <section id="values" className="py-24 bg-transparent relative border-t border-gray-200 dark:border-white/10 transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
@@ -134,17 +139,23 @@ export default function Values() {
             </h3>
           </div>
           <div className="relative z-10">
-            <button
+            <a
               id="values-cta-contact"
-              type="button"
-              onClick={() => {
-                const contactSec = document.getElementById("contact");
-                if (contactSec) contactSec.scrollIntoView({ behavior: 'smooth' });
+              href={SITE_ROUTES.contact.path}
+              onClick={(e) => {
+                if (isModifiedClick(e)) return;
+                e.preventDefault();
+                if (onNavigateToContact) {
+                  onNavigateToContact();
+                } else {
+                  const contactSec = document.getElementById("contact");
+                  if (contactSec) contactSec.scrollIntoView({ behavior: "smooth" });
+                }
               }}
-              className="btn-liquid-glass-primary px-8 py-4 font-sans font-bold text-xs tracking-wide transition-all duration-200 rounded-full hover:scale-[1.03] active:scale-[0.97] shadow-md hover:shadow-lg whitespace-nowrap cursor-pointer"
+              className="btn-liquid-glass-primary inline-block px-8 py-4 font-sans font-bold text-xs tracking-wide transition-all duration-200 rounded-full hover:scale-[1.03] active:scale-[0.97] shadow-md hover:shadow-lg whitespace-nowrap cursor-pointer"
             >
               Align with our DNA
-            </button>
+            </a>
           </div>
         </div>
 
