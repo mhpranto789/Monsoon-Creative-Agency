@@ -15,11 +15,15 @@ import {
 
 interface DesignGalleryProps {
   onOpenFoodWork?: () => void;
+  onOpenPortfolio?: () => void;
 }
 
 const AUTO_SLIDE_MS = 2000;
 
-export default function DesignGallery({ onOpenFoodWork }: DesignGalleryProps) {
+export default function DesignGallery({
+  onOpenFoodWork,
+  onOpenPortfolio,
+}: DesignGalleryProps) {
   const prefersReducedMotion = useReducedMotion();
 
   const featuredDesigns: FoodWorkItem[] = TOP_PICK_ITEMS;
@@ -435,21 +439,59 @@ export default function DesignGallery({ onOpenFoodWork }: DesignGalleryProps) {
         </button>
       </div>
 
-      {/* Single Clean See More Designs CTA */}
-      {onOpenFoodWork && (
-        <div className="mt-8 flex justify-center">
-          <button
-            id="see-more-designs-cta"
-            type="button"
-            onClick={onOpenFoodWork}
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2.5 px-8 py-3.5 bg-[#e83e27] hover:bg-[#c92f1b] text-white text-xs font-bold tracking-widest uppercase transition-all duration-200 shadow-[0_10px_28px_-8px_rgba(232,62,39,0.55)] hover:shadow-[0_14px_32px_-6px_rgba(232,62,39,0.7)] active:scale-[0.98] cursor-pointer whitespace-nowrap"
-          >
-            <span>See More Designs</span>
-            <span className="font-mono text-[11px] text-white/85 tabular-nums">
-              ({totalArchiveCount})
-            </span>
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </button>
+      {/* Clean Portfolio & Design Archive CTAs */}
+      {(onOpenPortfolio || onOpenFoodWork) && (
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+          {onOpenPortfolio && (
+            <a
+              id="gallery-see-portfolio-cta"
+              href="/portfolio"
+              onClick={(e) => {
+                if (
+                  e.metaKey ||
+                  e.ctrlKey ||
+                  e.shiftKey ||
+                  e.altKey ||
+                  e.button !== 0
+                ) {
+                  return;
+                }
+                e.preventDefault();
+                onOpenPortfolio();
+              }}
+              className="w-full sm:w-auto inline-flex items-center justify-center space-x-2.5 px-8 py-3.5 bg-[#e83e27] hover:bg-[#c92f1b] text-white text-xs font-bold tracking-widest uppercase transition-all duration-200 shadow-[0_10px_28px_-8px_rgba(232,62,39,0.55)] hover:shadow-[0_14px_32px_-6px_rgba(232,62,39,0.7)] active:scale-[0.98] cursor-pointer whitespace-nowrap"
+            >
+              <span>See Portfolio</span>
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          )}
+
+          {onOpenFoodWork && (
+            <a
+              id="see-more-designs-cta"
+              href="/portfolio"
+              onClick={(e) => {
+                if (
+                  e.metaKey ||
+                  e.ctrlKey ||
+                  e.shiftKey ||
+                  e.altKey ||
+                  e.button !== 0
+                ) {
+                  return;
+                }
+                e.preventDefault();
+                onOpenFoodWork();
+              }}
+              className="w-full sm:w-auto inline-flex items-center justify-center space-x-2.5 px-7 py-3.5 bg-white/5 hover:bg-white/10 text-white border border-white/15 text-xs font-bold tracking-widest uppercase transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap"
+            >
+              <span>See More Designs</span>
+              <span className="font-mono text-[11px] text-white/75 tabular-nums">
+                ({totalArchiveCount})
+              </span>
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          )}
         </div>
       )}
 
@@ -574,9 +616,19 @@ export default function DesignGallery({ onOpenFoodWork }: DesignGalleryProps) {
                 {/* Lightbox CTAs */}
                 <div className="mt-8 pt-6 border-t border-white/10 flex flex-col gap-3">
                   {onOpenFoodWork && (
-                    <button
-                      type="button"
-                      onClick={() => {
+                    <a
+                      href="/portfolio"
+                      onClick={(e) => {
+                        if (
+                          e.metaKey ||
+                          e.ctrlKey ||
+                          e.shiftKey ||
+                          e.altKey ||
+                          e.button !== 0
+                        ) {
+                          return;
+                        }
+                        e.preventDefault();
                         setLightboxItem(null);
                         onOpenFoodWork();
                       }}
@@ -584,7 +636,7 @@ export default function DesignGallery({ onOpenFoodWork }: DesignGalleryProps) {
                     >
                       <span>See All {totalArchiveCount} Designs</span>
                       <ArrowUpRight size={14} aria-hidden="true" />
-                    </button>
+                    </a>
                   )}
 
                   <a

@@ -12,11 +12,13 @@ import DesignGallery from "./DesignGallery";
 
 interface ProjectsProps {
   onNavigateToContact?: () => void;
+  onOpenPortfolio?: () => void;
   onOpenFoodWork?: () => void;
 }
 
 export default function Projects({
   onNavigateToContact,
+  onOpenPortfolio,
   onOpenFoodWork,
 }: ProjectsProps) {
   const [selectedCategory, setSelectedCategory] = useState<
@@ -48,7 +50,7 @@ export default function Projects({
     >
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6">
           <div className="space-y-3">
             <span className="font-mono text-xs text-brand-primary uppercase font-bold tracking-widest block">
               Portfolio
@@ -58,33 +60,59 @@ export default function Projects({
             </h2>
           </div>
 
-          {/* Tab Filters for Video & Campaign Reel */}
-          <div className="flex flex-wrap items-center gap-1 border border-gray-200 dark:border-white/10 p-1 bg-white dark:bg-[#121212] rounded-full shadow-sm transition-all duration-200">
-            {(
-              [
-                "All",
-                "Digital Marketing",
-                "Creative Graphics",
-                "Real Estate",
-              ] as const
-            ).map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                id={`filter-${cat.replace(/\s+/g, "-").toLowerCase()}`}
-                onClick={() => {
-                  setSelectedCategory(cat);
-                  setShowAll(false);
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Tab Filters for Video & Campaign Reel */}
+            <div className="flex flex-wrap items-center gap-1 border border-gray-200 dark:border-white/10 p-1 bg-white dark:bg-[#121212] rounded-full shadow-sm transition-all duration-200">
+              {(
+                [
+                  "All",
+                  "Digital Marketing",
+                  "Creative Graphics",
+                  "Real Estate",
+                ] as const
+              ).map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  id={`filter-${cat.replace(/\s+/g, "-").toLowerCase()}`}
+                  onClick={() => {
+                    setSelectedCategory(cat);
+                    setShowAll(false);
+                  }}
+                  className={`px-4 sm:px-5 py-2 text-xs font-sans font-semibold tracking-normal rounded-full cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] whitespace-nowrap shrink-0 ${
+                    selectedCategory === cat
+                      ? "btn-liquid-glass-primary shadow-sm"
+                      : "btn-liquid-glass text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {onOpenPortfolio && (
+              <a
+                id="projects-see-portfolio-btn"
+                href="/portfolio"
+                onClick={(e) => {
+                  if (
+                    e.metaKey ||
+                    e.ctrlKey ||
+                    e.shiftKey ||
+                    e.altKey ||
+                    e.button !== 0
+                  ) {
+                    return;
+                  }
+                  e.preventDefault();
+                  onOpenPortfolio();
                 }}
-                className={`px-5 py-2 text-xs font-sans font-semibold tracking-normal rounded-full cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] whitespace-nowrap shrink-0 ${
-                  selectedCategory === cat
-                    ? "btn-liquid-glass-primary shadow-sm"
-                    : "btn-liquid-glass text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white"
-                }`}
+                className="inline-flex items-center space-x-2 px-6 py-3 bg-[#e83e27] hover:bg-[#c92f1b] text-white text-xs font-bold tracking-widest uppercase rounded-full transition-all duration-200 shadow-[0_10px_28px_-8px_rgba(232,62,39,0.55)] hover:shadow-[0_14px_32px_-6px_rgba(232,62,39,0.7)] active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {cat}
-              </button>
-            ))}
+                <span>See Portfolio</span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
 
@@ -377,7 +405,10 @@ export default function Projects({
         )}
 
         {/* Aesthetic 3D Coverflow Design Gallery */}
-        <DesignGallery onOpenFoodWork={onOpenFoodWork} />
+        <DesignGallery
+          onOpenFoodWork={onOpenFoodWork}
+          onOpenPortfolio={onOpenPortfolio}
+        />
       </div>
     </section>
   );

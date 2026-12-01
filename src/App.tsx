@@ -10,7 +10,7 @@ import Values from "./components/Values";
 import Faq from "./components/Faq";
 import Leaders from "./components/Leaders";
 import Footer from "./components/Footer";
-import FoodWorkPage from "./components/FoodWorkPage";
+import PortfolioPage, { type PortfolioTab } from "./components/PortfolioPage";
 
 type HomeSectionId =
   | "home"
@@ -37,21 +37,38 @@ const HOME_META = {
   title: "Alt DOT Creative | Creative & Video Agency in Dhaka",
   description:
     "Big-Brand Minds. Next-Gen Video & Creative Studio in Dhaka crafting commercial films, branding, web/GEO, and campaigns for local and global brands.",
+  path: "/",
 };
 
-const SHOWCASE_META = {
-  title: "Design Showcase | Alt DOT Creative",
+const PORTFOLIO_META = {
+  title: "Portfolio | Alt DOT Creative — Videos & Visual Designs",
   description:
-    "Browse 105 curated visual designs and studio gastronomy photography works crafted by Alt DOT Creative.",
+    "Explore Alt DOT Creative's complete portfolio featuring commercial video showreels and 105 curated visual and gastronomy designs.",
+  path: "/portfolio",
 };
 
-function isFoodWorkHash(): boolean {
-  if (typeof window === "undefined") return false;
-  const h = window.location.hash.toLowerCase();
-  return h === "#food-work" || h === "#design-showcase";
+function resolveInitialView(): { page: "home" | "portfolio"; tab: PortfolioTab } {
+  if (typeof window === "undefined") {
+    return { page: "home", tab: "all" };
+  }
+  const cleanPath = window.location.pathname.toLowerCase().replace(/\/+$/, "");
+  const cleanHash = window.location.hash.toLowerCase().replace(/^#\/?/, "").replace(/\/+$/, "");
+
+  if (cleanPath === "/portfolio" || cleanHash === "portfolio") {
+    return { page: "portfolio", tab: "all" };
+  }
+  if (
+    cleanPath === "/food-work" ||
+    cleanPath === "/design-showcase" ||
+    cleanHash === "food-work" ||
+    cleanHash === "design-showcase"
+  ) {
+    return { page: "portfolio", tab: "designs" };
+  }
+  return { page: "home", tab: "all" };
 }
 
-function syncHeadMetadata(title: string, description: string) {
+function syncHeadMetadata(title: string, description: string, canonicalPath: string) {
   if (typeof document === "undefined") return;
 
   document.title = title;
@@ -61,19 +78,32 @@ function syncHeadMetadata(title: string, description: string) {
     if (el) el.setAttribute("content", content);
   };
 
+  const canonicalUrl =
+    typeof window !== "undefined" && window.location.origin
+      ? `${window.location.origin}${canonicalPath}`
+      : `https://www.altdotcreative.com${canonicalPath}`;
+
   setMeta('meta[name="description"]', description);
   setMeta('meta[property="og:title"]', title);
   setMeta('meta[property="og:description"]', description);
+  setMeta('meta[property="og:url"]', canonicalUrl);
   setMeta('meta[name="twitter:title"]', title);
   setMeta('meta[name="twitter:description"]', description);
+
+  const canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (canonicalLink) {
+    canonicalLink.setAttribute("href", canonicalUrl);
+  }
 }
 
 export default function App() {
   const prefersReducedMotion = useReducedMotion();
+  const initialView = resolveInitialView();
 
-  const [currentPage, setCurrentPage] = useState<'home' | 'food-work'>(
-    isFoodWorkHash() ? "food-work" : "home"
+  const [currentPage, setCurrentPage] = useState<"home" | "portfolio">(
+    initialView.page
   );
+  const [portfolioTab, setPortfolioTab] = useState<PortfolioTab>(initialView.tab);
   const [activeSection, setActiveSection] = useState<HomeSectionId>("home");
   const [isWhatsAppOpen, setIsWhatsAppOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<{ title: string; timestamp: number } | null>(null);
@@ -160,19 +190,34 @@ export default function App() {
     document.documentElement.classList.add("dark");
   }, []);
 
-  // Sync Design Showcase view with browser Back/Forward hash changes (#food-work)
+  // Normalize initial /portfolio or legacy #food-work URL and sync browser Back/Forward
   useEffect(() => {
-    const handleHashChange = () => {
-      if (isFoodWorkHash()) {
-        setCurrentPage("food-work");
+    const syncFromLocation = () => {
+      const next = resolveInitialView();
+      setCurrentPage(next.page);
+      setPortfolioTab(next.tab);
+
+      const expectedPath = next.page === "portfolio" ? "/portfolio" : "/";
+      if (window.location.pathname !== expectedPath || window.location.hash) {
+        window.history.replaceState(
+          { page: next.page, tab: next.tab },
+          "",
+          `${expectedPath}${window.location.search}`
+        );
+      }
+
+      if (next.page === "portfolio") {
         window.scrollTo({ top: 0, behavior: "auto" });
-      } else {
-        setCurrentPage("home");
       }
     };
 
-    window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    syncFromLocation();
+    window.addEventListener("popstate", syncFromLocation);
+    window.addEventListener("hashchange", syncFromLocation);
+    return () => {
+      window.removeEventListener("popstate", syncFromLocation);
+      window.removeEventListener("hashchange", syncFromLocation);
+    };
   }, []);
 
   // Track active scroll sections with rAF throttling + bottom-of-page Contact detection
@@ -224,31 +269,35 @@ export default function App() {
     };
   }, [currentPage]);
 
-  const navigateToPage = (page: 'home' | 'food-work') => {
-    setCurrentPage(page);
-    if (page === 'food-work') {
-      if (window.location.hash !== "#food-work") {
-        window.location.hash = "food-work";
-      }
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      setActiveSection("home");
-      if (window.location.hash) {
-        window.history.replaceState(
-          null,
-          "",
-          window.location.pathname + window.location.search
-        );
-      }
-      lockScrollSyncBriefly(700);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+  const navigateToPortfolio = (tab: PortfolioTab = "all") => {
+    setPortfolioTab(tab);
+    setCurrentPage("portfolio");
+    const targetUrl = `/portfolio${window.location.search}`;
+    if (window.location.pathname !== "/portfolio" || window.location.hash) {
+      window.history.pushState({ page: "portfolio", tab }, "", targetUrl);
     }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Smooth in-page scroll navigation without separate URL subpaths
+  const navigateToHome = () => {
+    setCurrentPage("home");
+    setActiveSection("home");
+    const targetUrl = `/${window.location.search}`;
+    if (window.location.pathname !== "/" || window.location.hash) {
+      window.history.pushState({ page: "home" }, "", targetUrl);
+    }
+    lockScrollSyncBriefly(700);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // Smooth in-page scroll navigation on homepage; switches back from /portfolio cleanly
   const handleNavigation = (sectionId: string) => {
+    if (sectionId === "portfolio") {
+      navigateToPortfolio("all");
+      return;
+    }
     if (sectionId === "food-work") {
-      navigateToPage("food-work");
+      navigateToPortfolio("designs");
       return;
     }
 
@@ -261,12 +310,9 @@ export default function App() {
     if (currentPage !== "home") {
       setCurrentPage("home");
       setActiveSection(targetId);
-      if (window.location.hash) {
-        window.history.replaceState(
-          null,
-          "",
-          window.location.pathname + window.location.search
-        );
+      const targetUrl = `/${window.location.search}`;
+      if (window.location.pathname !== "/" || window.location.hash) {
+        window.history.pushState({ page: "home" }, "", targetUrl);
       }
       if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
       navTimerRef.current = window.setTimeout(() => {
@@ -310,12 +356,9 @@ export default function App() {
 
     if (currentPage !== "home") {
       setCurrentPage("home");
-      if (window.location.hash) {
-        window.history.replaceState(
-          null,
-          "",
-          window.location.pathname + window.location.search
-        );
+      const targetUrl = `/${window.location.search}`;
+      if (window.location.pathname !== "/" || window.location.hash) {
+        window.history.pushState({ page: "home" }, "", targetUrl);
       }
       if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
       navTimerRef.current = window.setTimeout(scrollToCard, 120);
@@ -324,11 +367,11 @@ export default function App() {
     }
   };
 
-  const activeMeta = currentPage === "food-work" ? SHOWCASE_META : HOME_META;
+  const activeMeta = currentPage === "portfolio" ? PORTFOLIO_META : HOME_META;
 
-  // Keep <head> title & description synced between Home and Design Showcase
+  // Keep <head> title, description, canonical, and social tags synced between / and /portfolio
   useEffect(() => {
-    syncHeadMetadata(activeMeta.title, activeMeta.description);
+    syncHeadMetadata(activeMeta.title, activeMeta.description, activeMeta.path);
   }, [activeMeta]);
 
   return (
@@ -441,20 +484,21 @@ export default function App() {
 
       {/* Actual page markup floating on top of the glass pane */}
       <div className="relative z-10">
-        {currentPage === 'food-work' ? (
-          <FoodWorkPage 
-            onBackToHome={() => navigateToPage('home')}
-            onNavigateToContact={() => handleNavigation('contact')}
+        {currentPage === "portfolio" ? (
+          <PortfolioPage
+            initialTab={portfolioTab}
+            onBackToHome={navigateToHome}
+            onNavigateToContact={() => handleNavigation("contact")}
           />
         ) : (
           <>
             {/* Structured Nav Header */}
-            <Navbar 
-              onNavigate={handleNavigation} 
-              activeSection={activeSection} 
-              onOpenFoodWork={() => navigateToPage('food-work')}
+            <Navbar
+              onNavigate={handleNavigation}
+              activeSection={activeSection}
+              onOpenFoodWork={() => navigateToPortfolio("designs")}
             />
-      
+
             {/* Main Agency Content Showcase */}
             <main id="main-content">
               <Hero
@@ -465,16 +509,17 @@ export default function App() {
                 onSelectService={handleSelectService}
                 highlightedServiceId={highlightedServiceId}
               />
-              <Projects 
-                onNavigateToContact={() => handleNavigation("contact")} 
-                onOpenFoodWork={() => navigateToPage('food-work')}
+              <Projects
+                onNavigateToContact={() => handleNavigation("contact")}
+                onOpenPortfolio={() => navigateToPortfolio("all")}
+                onOpenFoodWork={() => navigateToPortfolio("designs")}
               />
               <Clients />
               <Values onNavigateToContact={() => handleNavigation("contact")} />
               <Leaders />
               <Faq onNavigateToContact={() => handleNavigation("contact")} />
             </main>
-      
+
             {/* Footer and Inquiry capture area */}
             <Footer
               selectedService={selectedService}
