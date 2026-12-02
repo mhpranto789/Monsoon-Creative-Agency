@@ -558,8 +558,7 @@ export const SHORTS_SHOWREELS_DATA: ShortReel[] = [
     title: "Cover the Logos — A Brand Test",
     subtitle: "Brand Strategy Reel",
     format: "9:16 Vertical",
-    videoSrc:
-      "/assets/aistudio/Cover_the_logos_on_your_last_three_ads_e99be397.mp4",
+    videoSrc: "/assets/reels/cover-the-logos.mp4",
     thumbnailUrl: "/assets/reels/cover-the-logos-thumb.jpg",
   },
   {
@@ -567,6 +566,7 @@ export const SHORTS_SHOWREELS_DATA: ShortReel[] = [
     title: "Alt DOT Creative Service Reels",
     subtitle: "Agency Services Reel",
     format: "9:16 Vertical",
+    videoSrc: "/assets/reels/service-reels.mp4",
     driveId: "1tiTLNFIYOsi66cb3m3FWIr1W1KJgEDWx",
     driveUrl:
       "https://drive.google.com/file/d/1tiTLNFIYOsi66cb3m3FWIr1W1KJgEDWx/view?usp=sharing",
@@ -579,6 +579,7 @@ export const SHORTS_SHOWREELS_DATA: ShortReel[] = [
     title: "Alt DOT Creative — The Regular",
     subtitle: "Brand Story Short",
     format: "9:16 Vertical",
+    videoSrc: "/assets/reels/the-regular.mp4",
     driveId: "1FFKHmS0nERKLGFZPVJirf5q4KKJugPhb",
     driveUrl:
       "https://drive.google.com/file/d/1FFKHmS0nERKLGFZPVJirf5q4KKJugPhb/view?usp=sharing",

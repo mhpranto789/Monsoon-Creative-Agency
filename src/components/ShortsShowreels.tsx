@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ExternalLink, Play } from "lucide-react";
+import { useRef, useState } from "react";
+import { ExternalLink, Loader2, Play, RotateCcw, Volume2 } from "lucide-react";
 import {
   SHORTS_SHOWREELS_DATA,
   SHORTS_DRIVE_FOLDER_URL,
@@ -14,15 +14,67 @@ export default function ShortsShowreels({
   variant = "surface",
   headingId = "shorts-showreels-heading",
 }: ShortsShowreelsProps) {
+  const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
   const [activeReelIds, setActiveReelIds] = useState<Record<string, boolean>>(
     {}
   );
+  const [bufferingIds, setBufferingIds] = useState<Record<string, boolean>>({});
+  const [mutedFallbackIds, setMutedFallbackIds] = useState<
+    Record<string, boolean>
+  >({});
+  const [errorIds, setErrorIds] = useState<Record<string, boolean>>({});
   const [failedThumbs, setFailedThumbs] = useState<Record<string, boolean>>({});
 
   const isDarkOnly = variant === "dark";
 
-  const activateReel = (reelId: string) => {
+  const pauseOtherReels = (currentId: string) => {
+    for (const id of Object.keys(videoRefs.current)) {
+      const el = videoRefs.current[id];
+      if (id !== currentId && el && !el.paused) {
+        el.pause();
+      }
+    }
+  };
+
+  const handlePlayReel = (reelId: string) => {
+    pauseOtherReels(reelId);
+    setErrorIds((prev) => ({ ...prev, [reelId]: false }));
     setActiveReelIds((prev) => ({ ...prev, [reelId]: true }));
+
+    const videoEl = videoRefs.current[reelId];
+    if (!videoEl) return;
+
+    setBufferingIds((prev) => ({ ...prev, [reelId]: true }));
+    videoEl.muted = false;
+    setMutedFallbackIds((prev) => ({ ...prev, [reelId]: false }));
+
+    const playPromise = videoEl.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        // Fallback to muted playback if browser/iframe autoplay policy blocks unmuted play
+        videoEl.muted = true;
+        setMutedFallbackIds((prev) => ({ ...prev, [reelId]: true }));
+        videoEl.play().catch(() => {
+          setBufferingIds((prev) => ({ ...prev, [reelId]: false }));
+        });
+      });
+    }
+  };
+
+  const handleUnmuteReel = (reelId: string) => {
+    const videoEl = videoRefs.current[reelId];
+    if (!videoEl) return;
+    videoEl.muted = false;
+    setMutedFallbackIds((prev) => ({ ...prev, [reelId]: false }));
+  };
+
+  const handleRetryReel = (reelId: string) => {
+    const videoEl = videoRefs.current[reelId];
+    setErrorIds((prev) => ({ ...prev, [reelId]: false }));
+    if (videoEl) {
+      videoEl.load();
+    }
+    handlePlayReel(reelId);
   };
 
   return (
@@ -106,7 +158,10 @@ export default function ShortsShowreels({
       >
         {SHORTS_SHOWREELS_DATA.map((reel) => {
           const isActive = Boolean(activeReelIds[reel.id]);
-          const isLocalVideo = Boolean(reel.videoSrc);
+          const isBuffering = Boolean(bufferingIds[reel.id]);
+          const isMutedFallback = Boolean(mutedFallbackIds[reel.id]);
+          const hasError = Boolean(errorIds[reel.id]);
+          const hasNativeVideo = Boolean(reel.videoSrc);
 
           return (
             <article
@@ -120,32 +175,65 @@ export default function ShortsShowreels({
             >
               {/* 9:16 Vertical Reel Stage */}
               <div className="relative aspect-[9/16] w-full bg-[#07080A] overflow-hidden">
-                {isActive ? (
-                  <div className="absolute inset-0 w-full h-full bg-black">
-                    {isLocalVideo && reel.videoSrc ? (
-                      <video
-                        src={reel.videoSrc}
-                        poster={reel.thumbnailUrl}
-                        controls
-                        autoPlay
-                        playsInline
-                        preload="auto"
-                        aria-label={reel.title}
-                        className="w-full h-full object-cover bg-black"
-                      />
-                    ) : reel.embedUrl ? (
-                      <iframe
-                        src={reel.embedUrl}
-                        title={reel.title}
-                        allow="autoplay; fullscreen; picture-in-picture"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                        allowFullScreen
-                        className="w-full h-full border-0 absolute inset-0"
-                      />
-                    ) : null}
-                  </div>
-                ) : (
-                  <div className="relative w-full h-full">
+                {/* Persistent Native Video Element for instant user-gesture playback */}
+                {hasNativeVideo && reel.videoSrc ? (
+                  <video
+                    ref={(el) => {
+                      videoRefs.current[reel.id] = el;
+                    }}
+                    src={reel.videoSrc}
+                    poster={reel.thumbnailUrl}
+                    controls={isActive && !hasError}
+                    playsInline
+                    preload="metadata"
+                    aria-label={reel.title}
+                    onPlay={() => {
+                      pauseOtherReels(reel.id);
+                      setActiveReelIds((prev) => ({ ...prev, [reel.id]: true }));
+                      setErrorIds((prev) => ({ ...prev, [reel.id]: false }));
+                    }}
+                    onPlaying={() =>
+                      setBufferingIds((prev) => ({ ...prev, [reel.id]: false }))
+                    }
+                    onCanPlay={() =>
+                      setBufferingIds((prev) => ({ ...prev, [reel.id]: false }))
+                    }
+                    onWaiting={() =>
+                      setBufferingIds((prev) => ({ ...prev, [reel.id]: true }))
+                    }
+                    onEnded={() => {
+                      setBufferingIds((prev) => ({ ...prev, [reel.id]: false }));
+                    }}
+                    onVolumeChange={(e) => {
+                      if (!e.currentTarget.muted && isMutedFallback) {
+                        setMutedFallbackIds((prev) => ({
+                          ...prev,
+                          [reel.id]: false,
+                        }));
+                      }
+                    }}
+                    onError={() => {
+                      setBufferingIds((prev) => ({ ...prev, [reel.id]: false }));
+                      setErrorIds((prev) => ({ ...prev, [reel.id]: true }));
+                    }}
+                    className={`w-full h-full object-contain bg-black transition-opacity duration-200 ${
+                      isActive ? "opacity-100" : "opacity-0 pointer-events-none"
+                    }`}
+                  />
+                ) : isActive && reel.embedUrl ? (
+                  <iframe
+                    src={reel.embedUrl}
+                    title={reel.title}
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                    className="w-full h-full border-0 absolute inset-0"
+                  />
+                ) : null}
+
+                {/* Idle Poster Overlay */}
+                {!isActive && (
+                  <div className="absolute inset-0 w-full h-full">
                     {failedThumbs[reel.id] || !reel.thumbnailUrl ? (
                       <div className="w-full h-full bg-gradient-to-br from-[#16181F] via-[#0B0C10] to-[#1D1010] flex flex-col items-center justify-center p-8 text-center">
                         <span className="font-mono text-[10px] uppercase tracking-widest text-[#e83e27] mb-2">
@@ -180,7 +268,7 @@ export default function ShortsShowreels({
                     {/* Click-to-Play Inline Trigger */}
                     <button
                       type="button"
-                      onClick={() => activateReel(reel.id)}
+                      onClick={() => handlePlayReel(reel.id)}
                       aria-label={`Play ${reel.title}`}
                       className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e83e27]"
                     >
@@ -192,6 +280,62 @@ export default function ShortsShowreels({
                         />
                       </span>
                     </button>
+                  </div>
+                )}
+
+                {/* Buffering Indicator */}
+                {isActive && isBuffering && !hasError && (
+                  <div
+                    className="absolute inset-0 z-20 flex items-center justify-center bg-black/35 pointer-events-none"
+                    aria-label="Loading video"
+                  >
+                    <Loader2
+                      size={28}
+                      className="text-white animate-spin"
+                      aria-hidden="true"
+                    />
+                  </div>
+                )}
+
+                {/* Unmute Helper when browser autoplay policy muted playback */}
+                {isActive && isMutedFallback && !hasError && (
+                  <button
+                    type="button"
+                    onClick={() => handleUnmuteReel(reel.id)}
+                    className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/80 hover:bg-[#e83e27] text-white text-[11px] font-semibold border border-white/20 backdrop-blur-md transition-colors cursor-pointer"
+                  >
+                    <Volume2 size={13} aria-hidden="true" />
+                    <span>Tap for Sound</span>
+                  </button>
+                )}
+
+                {/* Error Recovery State */}
+                {isActive && hasError && (
+                  <div className="absolute inset-0 z-20 bg-[#0A0B0E]/95 flex flex-col items-center justify-center gap-4 p-6 text-center">
+                    <p className="text-xs text-gray-300">
+                      Video couldn&apos;t load inline right now.
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => handleRetryReel(reel.id)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#e83e27] hover:bg-[#c92f1b] text-white text-xs font-semibold rounded-md transition-colors cursor-pointer"
+                      >
+                        <RotateCcw size={13} aria-hidden="true" />
+                        <span>Try Again</span>
+                      </button>
+                      {reel.driveUrl && (
+                        <a
+                          href={reel.driveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-md transition-colors"
+                        >
+                          <span>Watch on Drive</span>
+                          <ExternalLink size={12} aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
