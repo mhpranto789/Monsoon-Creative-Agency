@@ -28,6 +28,19 @@ export interface Project {
   thumbnailUrl?: string;
 }
 
+export interface ShortReel {
+  id: string;
+  title: string;
+  subtitle: string;
+  format: string;
+  videoSrc?: string;
+  posterTime?: number;
+  driveId?: string;
+  driveUrl?: string;
+  embedUrl?: string;
+  thumbnailUrl?: string;
+}
+
 export interface SpecialistTrackRecord {
   id: string;
   title: string;

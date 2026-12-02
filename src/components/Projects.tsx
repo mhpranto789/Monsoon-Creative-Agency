@@ -9,6 +9,7 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { SPECIALIST_TRACK_RECORD, PROJECTS_DATA } from "../data/portfolioData";
 import DesignGallery from "./DesignGallery";
+import ShortsShowreels from "./ShortsShowreels";
 
 interface ProjectsProps {
   onNavigateToContact?: () => void;
@@ -403,6 +404,12 @@ export default function Projects({
             </button>
           </div>
         )}
+
+        {/* Shorts Showreels — Vertical Google Drive Showcase */}
+        <ShortsShowreels
+          variant="surface"
+          headingId="home-shorts-showreels-heading"
+        />
 
         {/* Aesthetic 3D Coverflow Design Gallery */}
         <DesignGallery

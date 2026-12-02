@@ -1,4 +1,4 @@
-import { SpecialistTrackRecord, Project } from "../types";
+import { SpecialistTrackRecord, Project, ShortReel } from "../types";
 
 export const SPECIALIST_TRACK_RECORD: SpecialistTrackRecord[] = [
   {
@@ -546,5 +546,44 @@ export const PROJECTS_DATA: Project[] = [
       author: "Executive Creative Director",
       role: "Strategic Brand Group",
     },
+  },
+];
+
+export const SHORTS_DRIVE_FOLDER_URL =
+  "https://drive.google.com/drive/folders/1xBz8gyYZJ0czAxJVDJ1WKQnwPrBix6Ua?usp=sharing";
+
+export const SHORTS_SHOWREELS_DATA: ShortReel[] = [
+  {
+    id: "short-cover-the-logos-brand-test",
+    title: "Cover the Logos — A Brand Test",
+    subtitle: "Brand Strategy Reel",
+    format: "9:16 Vertical",
+    videoSrc:
+      "/assets/aistudio/Cover_the_logos_on_your_last_three_ads_e99be397.mp4",
+    thumbnailUrl: "/assets/reels/cover-the-logos-thumb.jpg",
+  },
+  {
+    id: "short-alt-dot-service-reels",
+    title: "Alt DOT Creative Service Reels",
+    subtitle: "Agency Services Reel",
+    format: "9:16 Vertical",
+    driveId: "1tiTLNFIYOsi66cb3m3FWIr1W1KJgEDWx",
+    driveUrl:
+      "https://drive.google.com/file/d/1tiTLNFIYOsi66cb3m3FWIr1W1KJgEDWx/view?usp=sharing",
+    embedUrl:
+      "https://drive.google.com/file/d/1tiTLNFIYOsi66cb3m3FWIr1W1KJgEDWx/preview",
+    thumbnailUrl: "/assets/reels/service-reels-thumb.jpg",
+  },
+  {
+    id: "short-alt-dot-the-regular",
+    title: "Alt DOT Creative — The Regular",
+    subtitle: "Brand Story Short",
+    format: "9:16 Vertical",
+    driveId: "1FFKHmS0nERKLGFZPVJirf5q4KKJugPhb",
+    driveUrl:
+      "https://drive.google.com/file/d/1FFKHmS0nERKLGFZPVJirf5q4KKJugPhb/view?usp=sharing",
+    embedUrl:
+      "https://drive.google.com/file/d/1FFKHmS0nERKLGFZPVJirf5q4KKJugPhb/preview",
+    thumbnailUrl: "/assets/reels/the-regular-thumb.jpg",
   },
 ];

@@ -13,7 +13,7 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { PROJECTS_DATA } from "../data/portfolioData";
+import { PROJECTS_DATA, SHORTS_SHOWREELS_DATA } from "../data/portfolioData";
 import {
   FOOD_WORK_ITEMS,
   TOP_PICK_ITEMS,
@@ -21,6 +21,7 @@ import {
   FoodCategory,
   FoodWorkItem,
 } from "../data/foodWorkData";
+import ShortsShowreels from "./ShortsShowreels";
 import type { Project } from "../types";
 
 export type PortfolioTab = "all" | "videos" | "designs";
@@ -75,8 +76,10 @@ export default function PortfolioPage({
   }, []);
 
   const totalVideos = PROJECTS_DATA.length;
+  const totalShorts = SHORTS_SHOWREELS_DATA.length;
+  const totalAllVideos = totalVideos + totalShorts;
   const totalDesigns = FOOD_WORK_ITEMS.length;
-  const totalWorks = totalVideos + totalDesigns;
+  const totalWorks = totalAllVideos + totalDesigns;
   const topPicksCount = TOP_PICK_ITEMS.length;
   const moreCount = totalDesigns - topPicksCount;
 
@@ -560,6 +563,8 @@ export default function PortfolioPage({
               <span aria-hidden="true">&middot;</span>
               <span>{totalVideos} commercial videos</span>
               <span aria-hidden="true">&middot;</span>
+              <span>{totalShorts} shorts</span>
+              <span aria-hidden="true">&middot;</span>
               <span>{totalDesigns} visual designs</span>
             </p>
           </div>
@@ -581,7 +586,7 @@ export default function PortfolioPage({
                 {
                   id: "videos" as const,
                   label: "Videos",
-                  count: totalVideos,
+                  count: totalAllVideos,
                   Icon: Film,
                 },
                 {
@@ -653,6 +658,12 @@ export default function PortfolioPage({
                 {PROJECTS_DATA.map(renderVideoCard)}
               </div>
             </section>
+
+            {/* Shorts Showreels Block */}
+            <ShortsShowreels
+              variant="dark"
+              headingId="portfolio-all-shorts-heading"
+            />
 
             {/* Visual Designs Masonry Block */}
             <section
@@ -728,6 +739,12 @@ export default function PortfolioPage({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {filteredVideos.map(renderVideoCard)}
             </div>
+
+            {/* Shorts Showreels Block */}
+            <ShortsShowreels
+              variant="dark"
+              headingId="portfolio-videos-shorts-heading"
+            />
           </div>
         )}
 
